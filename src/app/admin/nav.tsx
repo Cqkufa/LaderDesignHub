@@ -9,12 +9,10 @@ export function AdminNav({ admin, email }: { admin: boolean; email: string }) {
   return (
     <header style={sx('position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(34,31,38,.08);')}>
       <div className="sec" style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 16px; max-width: 1120px; margin: 0 auto; padding: 14px 56px;')}>
-        <HLink href="/" s="display: flex; align-items: center; gap: 9px; color: #221F26;" h="color: #5B10E8;">
-          <span style={sx('font-size: 16px; color: #5B10E8;')}>✦</span>
-          <span style={sx('display: flex; flex-direction: column; gap: 1px;')}>
-            <span style={sx('font-size: 12px; font-weight: 600; letter-spacing: .14em;')}>LADER</span>
-            <span style={sx('font-size: 9px; font-weight: 500; letter-spacing: .2em; color: #A8A2AE;')}>ADMINISTRAR</span>
-          </span>
+        <HLink href="/" s="display: flex; flex-direction: column; align-items: flex-start; gap: 5px; color: #221F26;">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/lader-logo-violeta.png" alt="Lader" width={605} height={138} style={sx('display: block; width: auto; height: 18px;')} />
+          <span style={sx('font-size: 9px; font-weight: 500; letter-spacing: .2em; color: #A8A2AE;')}>ADMINISTRAR</span>
         </HLink>
         <nav style={sx('display: flex; gap: 2px; flex: 1; overflow-x: auto;')}>
           {items.map(([href, label]) => <HLink key={href} href={href} s={path.startsWith(href) ? TAB_ON : TAB} h="color: #5B10E8;">{label}</HLink>)}

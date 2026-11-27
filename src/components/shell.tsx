@@ -86,12 +86,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
 function Logo() {
   return (
-    <HLink href="/" s="display: flex; align-items: center; gap: 9px; border: 0; background: transparent; padding: 6px 8px 0; margin-bottom: 30px; cursor: pointer; text-align: left;" className="logo">
-      <span style={sx('font-size: 17px; color: #5B10E8; line-height: 1;')}>✦</span>
-      <span style={sx('display: flex; flex-direction: column; gap: 2px;')}>
-        <span style={sx('font-size: 12.5px; font-weight: 600; letter-spacing: .14em; color: #221F26;')}>LADER</span>
-        <span style={sx('font-size: 9.5px; font-weight: 500; letter-spacing: .2em; color: #A8A2AE;')}>DESIGN HUB</span>
-      </span>
+    <HLink href="/" s="display: flex; flex-direction: column; align-items: flex-start; gap: 7px; border: 0; background: transparent; padding: 6px 8px 0; margin-bottom: 30px; cursor: pointer; text-align: left;" className="logo">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/lader-logo-violeta.png" alt="Lader" width={605} height={138} style={sx('display: block; width: auto; height: 22px;')} />
+      <span style={sx('font-size: 9.5px; font-weight: 500; letter-spacing: .2em; color: #A8A2AE;')}>DESIGN HUB</span>
     </HLink>
   );
 }
