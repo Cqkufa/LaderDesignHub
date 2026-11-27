@@ -21,7 +21,7 @@ export default function Inicio() {
       <div style={sx('position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; background-image: radial-gradient(40% 36% at 14% 14%, rgba(229,30,155,.16), rgba(229,30,155,0) 70%), radial-gradient(40% 36% at 88% 30%, rgba(122,43,255,.16), rgba(122,43,255,0) 70%), radial-gradient(40% 34% at 46% 92%, rgba(201,226,101,.24), rgba(201,226,101,0) 70%); animation: drift 34s ease-in-out infinite;')} />
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/lader-logo.png" alt="Lader" width={605} height={137} style={sx('position: relative; display: block; width: auto; height: 34px; margin: 0 0 28px;')} />
+      <img src="/lader-logo-violeta.png" alt="Lader" width={605} height={138} style={sx('position: relative; display: block; width: auto; height: 34px; margin: 0 0 28px;')} />
       <h1 style={sx('position: relative; margin: 0; font-size: clamp(40px, 6.4vw, 86px); line-height: .94; font-weight: 600; letter-spacing: -.04em; color: #221F26;')}><span style={sx('color: #5B10E8;')}>Lader</span> Design Hub</h1>
       <p style={sx('position: relative; margin: 22px 0 0; font-size: 19px; font-weight: 400; line-height: 1.45; color: #6E6873; max-width: 32ch; text-wrap: pretty;')}>Todo lo que necesitamos para crear mejor.</p>
 
