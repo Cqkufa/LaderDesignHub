@@ -1,0 +1,52 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #FFF6F2; }
+body { font-family: var(--font-poppins), Poppins, system-ui, sans-serif; color: #221F26; -webkit-font-smoothing: antialiased; }
+a { color: #5B10E8; text-decoration: none; }
+a:hover { color: #E51E9B; }
+button, input, textarea, select { font-family: inherit; }
+button { color: #221F26; }
+::selection { background: #5B10E8; color: #FFF6F2; }
+
+@keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drift {
+  0%   { background-position: 0% 0%, 0% 0%, 0% 0%; }
+  33%  { background-position: 8% 6%, -7% 5%, 5% -6%; }
+  66%  { background-position: -6% 7%, 6% -5%, -7% 4%; }
+  100% { background-position: 0% 0%, 0% 0%, 0% 0%; }
+}
+
+/* Barra superior solo en mobile */
+.mobilebar { display: none; }
+
+@media (max-width: 860px) {
+  .sidebar { display: none !important; }
+  .mobilebar {
+    display: flex; align-items: center; gap: 8px; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    padding: 10px 16px; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(34,31,38,.08);
+  }
+  .mobilebar .logo { margin-bottom: 0 !important; padding: 0 !important; }
+  .main:not(.main-inicio) { padding-top: 60px !important; }
+  .sec { padding-left: 16px !important; padding-right: 16px !important; }
+  .sec-top { padding-top: 40px !important; }
+  .sticky-tabs { top: 59px !important; }
+  .visor-fondo { padding: 0 !important; }
+  .visor { border-radius: 0 !important; max-height: none !important; }
+}
+
+/* Panel de administración */
+.adm input[type=text], .adm input[type=url], .adm input[type=email], .adm input:not([type]), .adm textarea, .adm select {
+  width: 100%; padding: 10px 12px; border: 1px solid rgba(34,31,38,.14); border-radius: 10px; background: #FFFFFF;
+  font-size: 14px; color: #221F26; outline: none;
+}
+.adm textarea { resize: vertical; line-height: 1.5; }
+.adm input:focus, .adm textarea:focus, .adm select:focus { border-color: #5B10E8; box-shadow: 0 0 0 3px rgba(91,16,232,.12); }
+.adm label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #6E6873; text-transform: uppercase; }
+.adm label .ayuda { font-size: 11.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #A8A2AE; }
+.adm input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid rgba(34,31,38,.14); border-radius: 10px; background: #FFFFFF; cursor: pointer; }
+
+/* Lista con scroll discreto (ej. "Contiene" de las carpetas) */
+.scroll-fino { scrollbar-width: thin; scrollbar-color: rgba(91,16,232,.35) transparent; }
+.scroll-fino::-webkit-scrollbar { width: 4px; }
+.scroll-fino::-webkit-scrollbar-thumb { background: rgba(91,16,232,.35); border-radius: 4px; }
