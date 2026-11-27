@@ -36,7 +36,7 @@ El hub se ve sin entrar. Para editar: **Acceso del equipo** (abajo en el menú) 
 Desde **Administrar → Equipo** invitás a más gente como *editor* o *admin*; cada uno crea su contraseña de la misma forma.
 
 ## Carpetas de Drive
-En **Administrar → Marcas → (marca) → Carpetas y editables** pegás el link de la carpeta. El hub detecta solo si es Drive, Canva o Dropbox.
+En **Administrar → Clientes → (cliente) → Carpetas y editables** pegás el link de la carpeta. El hub detecta solo si es Drive, Canva o Dropbox.
 Para que el contenido se vea dentro del visor, la carpeta tiene que estar compartida con la cuenta de Google de quien mira o con “cualquier persona con el enlace”. Si no, el visor igual ofrece “Abrir en Drive”.
 Los links de Canva y Dropbox se abren en una pestaña nueva.
 

@@ -65,15 +65,15 @@ export function EditorMarca({ marca, recursosIa }: { marca: Marca | null; recurs
     setGuardando(false);
     if (r.error) return setMsg({ texto: r.error, tipo: 'error' });
     setMsg({ texto: '✓ Cambios guardados', tipo: 'ok' });
-    if (nueva || d.id !== marca?.id) router.replace(`/admin/marcas/${d.id}`);
+    if (nueva || d.id !== marca?.id) router.replace(`/admin/clientes/${d.id}`);
     router.refresh();
   }
 
   async function eliminar() {
-    if (!marca || !confirm(`¿Borrar la marca “${marca.nombre}” con todas sus carpetas, referencias y piezas? No se puede deshacer.`)) return;
+    if (!marca || !confirm(`¿Borrar el cliente “${marca.nombre}” con todas sus carpetas, referencias y piezas? No se puede deshacer.`)) return;
     const r = await borrar('marcas', marca.id);
     if (r.error) return setMsg({ texto: r.error, tipo: 'error' });
-    router.replace('/admin/marcas');
+    router.replace('/admin/clientes');
     router.refresh();
   }
 
@@ -81,19 +81,19 @@ export function EditorMarca({ marca, recursosIa }: { marca: Marca | null; recurs
     <>
       <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;')}>
         <div>
-          <HLink href="/admin/marcas" s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← Marcas</HLink>
-          <h1 style={sx('margin: 8px 0 0; font-size: 36px; font-weight: 600; letter-spacing: -.03em;')}>{nueva ? 'Nueva marca' : d.nombre || 'Marca'}</h1>
+          <HLink href="/admin/clientes" s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← Clientes</HLink>
+          <h1 style={sx('margin: 8px 0 0; font-size: 36px; font-weight: 600; letter-spacing: -.03em;')}>{nueva ? 'Nuevo cliente' : d.nombre || 'Cliente'}</h1>
         </div>
-        {!nueva && <HLink href={`/marcas/${marca.id}`} s="font-size: 13px; font-weight: 500; color: #5B10E8;" h="color: #E51E9B;">Ver en el hub ↗</HLink>}
+        {!nueva && <HLink href={`/clientes/${marca.id}`} s="font-size: 13px; font-weight: 500; color: #5B10E8;" h="color: #E51E9B;">Ver en el hub ↗</HLink>}
       </div>
 
       <form onSubmit={guardarDatos}>
-        <Panel titulo="DATOS DE LA MARCA">
+        <Panel titulo="DATOS DEL CLIENTE">
           <Grilla>
             <label>Nombre<input required value={d.nombre} onChange={(e) => { set('nombre', e.target.value); if (!slugTocado) set('id', slug(e.target.value)); }} /></label>
             <label>Identificador
               <input required pattern="[a-z0-9-]+" value={d.id} onChange={(e) => { setSlugTocado(true); set('id', slug(e.target.value)); }} />
-              <span className="ayuda">Va en la dirección: /marcas/{d.id || '…'}</span>
+              <span className="ayuda">Va en la dirección: /clientes/{d.id || '…'}</span>
             </label>
             <label>Sector<input value={d.sector} onChange={(e) => set('sector', e.target.value)} placeholder="Medicina estética" /></label>
             <label>Estado
@@ -160,15 +160,15 @@ export function EditorMarca({ marca, recursosIa }: { marca: Marca | null; recurs
         </Panel>
 
         <div style={sx('position: sticky; bottom: 16px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; padding: 14px 18px; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border: 1px solid rgba(34,31,38,.1); border-radius: 18px; box-shadow: 0 20px 40px -28px rgba(34,31,38,.5);')}>
-          <Boton type="submit" cargando={guardando}>{nueva ? 'Crear marca' : 'Guardar cambios'}</Boton>
+          <Boton type="submit" cargando={guardando}>{nueva ? 'Crear cliente' : 'Guardar cambios'}</Boton>
           <Aviso texto={msg.texto} tipo={msg.tipo} />
           <span style={sx('flex: 1;')} />
-          {!nueva && <Boton peligro onClick={eliminar}>Borrar marca</Boton>}
+          {!nueva && <Boton peligro onClick={eliminar}>Borrar cliente</Boton>}
         </div>
       </form>
 
       {nueva ? (
-        <p style={sx('margin: 26px 4px 0; font-size: 13.5px; color: #A8A2AE;')}>Después de crear la marca vas a poder cargar sus carpetas de Drive, IAs, referencias y piezas.</p>
+        <p style={sx('margin: 26px 4px 0; font-size: 13.5px; color: #A8A2AE;')}>Después de crear el cliente vas a poder cargar sus carpetas de Drive, IAs, referencias y piezas.</p>
       ) : (
         <Hijos marca={marca} recursosIa={recursosIa} />
       )}

@@ -217,8 +217,8 @@ export const EXPORT = [
 
 export const BRIEF: [string, string][] = [
   [
-    "Marca",
-    "Para qué marca es. Si es nueva, avisar antes."
+    "Cliente",
+    "Para qué cliente es. Si es nuevo, avisar antes."
   ],
   [
     "Objetivo",
@@ -293,6 +293,6 @@ export const CHECKS = [
   "Medida y formato del pedido",
   "Peso dentro del límite de la plataforma",
   "Nombre de archivo con la nomenclatura",
-  "Subido a la carpeta de entregas de la marca",
+  "Subido a la carpeta de entregas del cliente",
   "Editable guardado y ordenado"
 ];

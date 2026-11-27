@@ -8,7 +8,7 @@ export default function Inicio() {
   const buscar = () => window.dispatchEvent(new Event('hub:buscar'));
   const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
   const secciones = [
-    { label: 'Marcas', sub: `${n(d.marcas.length, 'marca', 'marcas')} con sus recursos`, icon: '◐', href: '/marcas' },
+    { label: 'Clientes', sub: `${n(d.marcas.length, 'cliente', 'clientes')} con sus recursos`, icon: '◐', href: '/clientes' },
     { label: 'Recursos', sub: `${d.recursos.length} herramientas y bancos de recursos`, icon: '▤', href: '/recursos' },
     { label: 'Prompts IA', sub: `${n(d.prompts.length, 'prompt probado', 'prompts probados')}`, icon: '✦', href: '/prompts' },
     { label: 'Tutoriales', sub: `${n(d.tutoriales.length, 'tutorial corto', 'tutoriales cortos')}`, icon: '▶', href: '/tutoriales' },

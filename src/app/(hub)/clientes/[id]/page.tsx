@@ -39,7 +39,7 @@ export default function MarcaPage() {
 
   return (
     <section className="sec" style={sx('padding: 34px 56px 0; max-width: 1180px;')}>
-      <Migas items={[['Design Hub', '/'], ['Marcas', '/marcas']]} actual={m.nombre} mb={32} />
+      <Migas items={[['Design Hub', '/'], ['Clientes', '/clientes']]} actual={m.nombre} mb={32} />
 
       <div style={sx(`position: relative; height: 220px; border-radius: 26px; background: ${portada(m)};`)}>
         <span style={sx(`position: absolute; left: 28px; bottom: -36px; width: 86px; height: 86px; display: grid; place-items: center; border-radius: 24px; background: ${logoBg(m)}; box-shadow: 0 14px 30px -14px rgba(34,31,38,.45); font-size: 27px; font-weight: 600; letter-spacing: -.03em; color: ${m.colores[0]};`)}>{m.logo_url ? '' : m.iniciales || iniciales(m.nombre)}</span>

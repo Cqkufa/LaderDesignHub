@@ -135,8 +135,8 @@ function Pedidos() {
       <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;')}>
         <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 26px 28px; border-radius: 22px; background: rgba(91,16,232,.055); border: 1px solid rgba(91,16,232,.16);')}>
           <h3 style={sx('margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .18em; color: #5B10E8;')}>DÓNDE DEJAR EL MATERIAL</h3>
-          <p style={sx('margin: 0; font-size: 14.5px; line-height: 1.6; color: #221F26;')}>Cada marca tiene sus carpetas en Marcas. Subí el material ahí y pasá el link en el pedido. Antes de pedir, revisá sus referencias y piezas anteriores.</p>
-          <HLink href="/marcas" s="align-self: flex-start; margin-top: 4px; padding: 11px 18px; border: 0; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="background: #E51E9B; color: #FFF6F2;">Ir a Marcas →</HLink>
+          <p style={sx('margin: 0; font-size: 14.5px; line-height: 1.6; color: #221F26;')}>Cada cliente tiene sus carpetas en Clientes. Subí el material ahí y pasá el link en el pedido. Antes de pedir, revisá sus referencias y piezas anteriores.</p>
+          <HLink href="/clientes" s="align-self: flex-start; margin-top: 4px; padding: 11px 18px; border: 0; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="background: #E51E9B; color: #FFF6F2;">Ir a Clientes →</HLink>
         </div>
         <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 26px 28px; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
           <h3 style={sx('margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .18em;')}>CÓMO PEDIR CAMBIOS</h3>
@@ -150,7 +150,7 @@ function Pedidos() {
 }
 
 const NOMENCLATURA: [string, string, string][] = [['CLIENTE', 'DERMO', '#C9E265'], ['', '_', 'rgba(255,246,242,.35)'], ['TIPO', 'REEL', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['NOMBRE', 'TRATAMIENTOS', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['FORMATO', '9X16', '#FF8AC4']];
-const CARPETAS: [string, string, number, number, string][] = [['Marca', '', 0, 600, '▾'], ['01 Identidad', 'logos y manual', 22, 400, '▸'], ['02 Material', 'fotos, videos, crudos', 22, 400, '▸'], ['03 Editables', 'Canva, PSD, AI', 22, 400, '▸'], ['04 Entregas', 'finales exportados', 22, 400, '▾'], ['2026-09', 'una carpeta por mes', 44, 400, '▸'], ['05 Referencias', 'aprobadas y moodboards', 22, 400, '▸']];
+const CARPETAS: [string, string, number, number, string][] = [['Cliente', '', 0, 600, '▾'], ['01 Identidad', 'logos y manual', 22, 400, '▸'], ['02 Material', 'fotos, videos, crudos', 22, 400, '▸'], ['03 Editables', 'Canva, PSD, AI', 22, 400, '▸'], ['04 Entregas', 'finales exportados', 22, 400, '▾'], ['2026-09', 'una carpeta por mes', 44, 400, '▸'], ['05 Referencias', 'aprobadas y moodboards', 22, 400, '▸']];
 const FLUJO: [string, string][] = [['Pedido', 'Brief completo con la plantilla'], ['Diseño', 'Primera versión'], ['Revisión interna', 'Otra persona de diseño la revisa'], ['Cliente', 'Envío por el área que pidió la pieza'], ['Entrega', 'Archivo final en la carpeta de entregas']];
 
 // El checklist queda guardado en este navegador.

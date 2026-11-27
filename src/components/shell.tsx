@@ -12,7 +12,7 @@ const NAV = 'display: flex; align-items: center; gap: 11px; width: 100%; padding
 const NAV_ON = 'display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: rgba(91,16,232,.08); cursor: pointer; text-align: left; font-size: 13.5px; font-weight: 500; color: #5B10E8; font-family: Poppins, sans-serif;';
 
 export const SECCIONES: [string, string, string][] = [
-  ['/', 'Inicio', '◆'], ['/marcas', 'Marcas', '◐'], ['/recursos', 'Recursos', '▤'], ['/prompts', 'Prompts IA', '✦'], ['/tutoriales', 'Tutoriales', '▶'], ['/guias', 'Guías', '◇']
+  ['/', 'Inicio', '◆'], ['/clientes', 'Clientes', '◐'], ['/recursos', 'Recursos', '▤'], ['/prompts', 'Prompts IA', '✦'], ['/tutoriales', 'Tutoriales', '▶'], ['/guias', 'Guías', '◇']
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -147,7 +147,7 @@ function Palette({ cerrar }: { cerrar: () => void }) {
     if (recs.length) out.push({ label: 'RECURSOS', items: recs.slice(0, 5).map((r) => ({ titulo: r.nombre, sub: r.cat_label, inicial: r.nombre.slice(0, 1), bg: r.bg || '#5B10E8', href: `/recursos/${r.id}` })) });
     if (prs.length) out.push({ label: 'PROMPTS', items: prs.slice(0, 5).map((p) => ({ titulo: p.nombre, sub: p.tool, inicial: '✦', bg: p.bg || '#5B10E8', href: `/prompts/${p.id}` })) });
     if (tus.length) out.push({ label: 'TUTORIALES', items: tus.slice(0, 5).map((t) => ({ titulo: t.corto || t.titulo, sub: `${t.tool} · ${t.dur}`, inicial: '▶', bg: t.bg || '#5B10E8', href: `/tutoriales/${t.id}` })) });
-    if (mks.length) out.push({ label: 'MARCAS', items: mks.slice(0, 5).map((m) => ({ titulo: m.nombre, sub: m.sector, inicial: m.iniciales || iniciales(m.nombre), bg: portada(m), href: `/marcas/${m.id}` })) });
+    if (mks.length) out.push({ label: 'CLIENTES', items: mks.slice(0, 5).map((m) => ({ titulo: m.nombre, sub: m.sector, inicial: m.iniciales || iniciales(m.nombre), bg: portada(m), href: `/clientes/${m.id}` })) });
     if (cps.length) out.push({ label: 'CARPETAS', items: cps.slice(0, 6).map(({ m, l }) => ({ titulo: l.titulo, sub: `${m.nombre} · ${l.origen}`, inicial: '▣', bg: portada(m), drive: { titulo: l.titulo, url: l.url, sub: m.nombre } })) });
     if (fmts.length) out.push({ label: 'GUÍAS', items: fmts.slice(0, 5).map((x) => ({ titulo: `${x.nombre} · ${x.w} × ${x.h}`, sub: x.grupo, inicial: '◇', bg: 'linear-gradient(150deg, #5B10E8, #9A5BFF)', href: '/guias' })) });
     return out;

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Marca } from '@/lib/types';
 import { EditorMarca } from './editor';
 
-export default async function AdminMarca({ params }: PageProps<'/admin/marcas/[id]'>) {
+export default async function AdminMarca({ params }: PageProps<'/admin/clientes/[id]'>) {
   const { id } = await params;
   if (id === 'nueva') return <EditorMarca marca={null} recursosIa={await recursosIa()} />;
   const supabase = await createClient();
