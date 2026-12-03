@@ -151,7 +151,14 @@ function Pedidos() {
 
 const NOMENCLATURA: [string, string, string][] = [['CLIENTE', 'DERMO', '#C9E265'], ['', '_', 'rgba(255,246,242,.35)'], ['TIPO', 'REEL', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['NOMBRE', 'TRATAMIENTOS', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['FORMATO', '9X16', '#FF8AC4']];
 const CARPETAS: [string, string, number, number, string][] = [['Cliente', '', 0, 600, '▾'], ['01 Identidad', 'logos y manual', 22, 400, '▸'], ['02 Material', 'fotos, videos, crudos', 22, 400, '▸'], ['03 Editables', 'Canva, PSD, AI', 22, 400, '▸'], ['04 Entregas', 'finales exportados', 22, 400, '▾'], ['2026-09', 'una carpeta por mes', 44, 400, '▸'], ['05 Referencias', 'aprobadas y moodboards', 22, 400, '▸']];
-const FLUJO: [string, string][] = [['Pedido', 'Brief completo con la plantilla'], ['Diseño', 'Primera versión'], ['Revisión interna', 'Otra persona de diseño la revisa'], ['Cliente', 'Envío por el área que pidió la pieza'], ['Entrega', 'Archivo final en la carpeta de entregas']];
+// Recorrido de una pieza: etapa, qué pasa, quién la lleva y tiempo de referencia.
+const RECORRIDO: { t: string; d: string; quien: string; tiempo?: string }[] = [
+  { t: 'Pedido', d: 'Se carga el brief completo con la plantilla. Si falta algo, la pieza no arranca.', quien: 'Área que pide' },
+  { t: 'Diseño', d: 'Primera versión, según el brief y el manual del cliente.', quien: 'Diseño', tiempo: '48 h' },
+  { t: 'Revisión interna', d: 'Otra persona de diseño la revisa con el checklist antes de que salga.', quien: 'Diseño', tiempo: '24 h' },
+  { t: 'Revisión del cliente', d: 'El área que pidió la pieza se la envía al cliente y junta todos los cambios en un solo mensaje.', quien: 'Área que pide', tiempo: '24 a 48 h' },
+  { t: 'Entrega', d: 'Con el ok del cliente, el archivo final va a la carpeta de entregas.', quien: 'Diseño' }
+];
 
 // El checklist queda guardado en este navegador.
 const CLAVE = 'ldh-checks';
@@ -204,21 +211,24 @@ function Trabajo() {
           </div>
         </div>
         <div>
-          <Bloque titulo="FLUJO DE APROBACIÓN" />
+          <Bloque titulo="RECORRIDO DE LAS PIEZAS" />
           <div style={sx('display: flex; flex-direction: column;')}>
-            {FLUJO.map(([t, d], i) => (
-              <div key={t}>
-                <div style={sx('display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
-                  <span style={sx('flex: 0 0 22px; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #5B10E8;')}>{String(i + 1).padStart(2, '0')}</span>
-                  <span style={sx('display: flex; flex-direction: column; gap: 2px;')}>
-                    <span style={sx('font-size: 14.5px; font-weight: 500;')}>{t}</span>
-                    <span style={sx('font-size: 12px; color: #6E6873;')}>{d}</span>
+            {RECORRIDO.map((p, i) => (
+              <div key={p.t}>
+                <div style={sx('display: flex; align-items: flex-start; gap: 16px; padding: 14px 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
+                  <span style={sx('flex: 0 0 22px; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #5B10E8; padding-top: 3px;')}>{String(i + 1).padStart(2, '0')}</span>
+                  <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;')}>
+                    <span style={sx('font-size: 14.5px; font-weight: 500;')}>{p.t}</span>
+                    <span style={sx('font-size: 12.5px; line-height: 1.5; color: #6E6873;')}>{p.d}</span>
+                    <span style={sx('font-size: 10px; font-weight: 600; letter-spacing: .12em; color: #A8A2AE;')}>{p.quien.toUpperCase()}</span>
                   </span>
+                  {p.tiempo && <span style={sx('flex: 0 0 auto; font-size: 12px; font-weight: 600; color: #5B10E8; background: rgba(91,16,232,.07); border-radius: 100px; padding: 5px 11px; white-space: nowrap;')}>{p.tiempo}</span>}
                 </div>
-                {i < FLUJO.length - 1 && <div style={sx('height: 12px; width: 1px; margin-left: 28px; background: rgba(34,31,38,.16);')} />}
+                {i < RECORRIDO.length - 1 && <div style={sx('height: 12px; width: 1px; margin-left: 28px; background: rgba(34,31,38,.16);')} />}
               </div>
             ))}
           </div>
+          <p style={sx('margin: 14px 4px 0; font-size: 12.5px; line-height: 1.55; color: #6E6873;')}>Tiempos de referencia por etapa, contados desde que la anterior está completa. Si el cliente pide cambios, la pieza vuelve a Diseño como una ronda de cambios.</p>
         </div>
       </div>
 
