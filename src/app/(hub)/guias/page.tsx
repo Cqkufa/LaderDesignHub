@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { Bloque, Chips, Encabezado, HButton, HLink, sx, TAB, TAB_ON, useCopiar } from '@/components/ui';
+import { GeneradorNombre } from '@/components/nombre-archivo';
 import { BRIEF, CAMBIOS, CHECKS, EXPORT, FORMATOS, TIEMPOS } from '@/lib/contenido';
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -149,7 +150,6 @@ function Pedidos() {
   );
 }
 
-const NOMENCLATURA: [string, string, string][] = [['CLIENTE', 'DERMO', '#C9E265'], ['', '_', 'rgba(255,246,242,.35)'], ['TIPO', 'REEL', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['NOMBRE', 'TRATAMIENTOS', '#FFF6F2'], ['', '_', 'rgba(255,246,242,.35)'], ['FORMATO', '9X16', '#FF8AC4']];
 const CARPETAS: [string, string, number, number, string][] = [['Cliente', '', 0, 600, '▾'], ['01 Identidad', 'logos y manual', 22, 400, '▸'], ['02 Material', 'fotos, videos, crudos', 22, 400, '▸'], ['03 Editables', 'Canva, PSD, AI', 22, 400, '▸'], ['04 Entregas', 'finales exportados', 22, 400, '▾'], ['2026-09', 'una carpeta por mes', 44, 400, '▸'], ['05 Referencias', 'aprobadas y moodboards', 22, 400, '▸']];
 // Recorrido de una pieza: etapa, qué pasa, quién la lleva y tiempo de referencia.
 const RECORRIDO: { t: string; d: string; quien: string; tiempo?: string }[] = [
@@ -183,18 +183,8 @@ function Trabajo() {
   return (
     <div style={sx('display: flex; flex-direction: column; gap: 48px; padding-top: 30px; animation: up .25s ease;')}>
       <div>
-        <Bloque titulo="NOMENCLATURA DE ARCHIVOS" />
-        <div style={sx('padding: 26px 28px; border-radius: 22px; background: #221F26;')}>
-          <div style={sx('display: flex; flex-wrap: wrap; gap: 6px;')}>
-            {NOMENCLATURA.map(([k, v, color], i) => (
-              <span key={i} style={sx('display: flex; flex-direction: column; gap: 8px;')}>
-                <span style={sx(`font-size: clamp(15px, 1.8vw, 21px); font-weight: 500; letter-spacing: .02em; color: ${color};`)}>{v}</span>
-                <span style={sx('font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: rgba(255,246,242,.5);')}>{k}</span>
-              </span>
-            ))}
-          </div>
-          <p style={sx('margin: 22px 0 0; font-size: 12.5px; line-height: 1.6; color: rgba(255,246,242,.6);')}>Cliente, tipo de pieza, nombre y formato. Mayúsculas, sin espacios ni tildes, separado por guion bajo.</p>
-        </div>
+        <Bloque titulo="NOMENCLATURA DE ARCHIVOS" dato="Generá el nombre y copialo" />
+        <GeneradorNombre />
       </div>
 
       <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;')}>
