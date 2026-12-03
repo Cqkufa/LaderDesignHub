@@ -18,9 +18,9 @@ const FORMATOS: Record<Canal, Opcion[]> = {
 };
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-/** Mayúsculas, sin tildes ni símbolos. Las palabras se unen con `unir`. */
-const codigo = (s: string, unir = '') =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(Boolean).join(unir);
+/** Mayúsculas, sin tildes ni símbolos ni espacios. */
+const codigo = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(Boolean).join('');
 
 const LABEL = 'display: flex; flex-direction: column; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;';
 const CAMPO = 'width: 100%; padding: 10px 12px; border: 1px solid rgba(34,31,38,.12); border-radius: 10px; background: #FFFFFF; font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: #221F26; outline: none; font-family: Poppins, sans-serif;';
@@ -34,7 +34,6 @@ export function GeneradorNombre() {
   const [formato, setFormato] = useState(0);
   const [anio, setAnio] = useState(hoy.getFullYear());
   const [mes, setMes] = useState(hoy.getMonth());
-  const [descripcion, setDescripcion] = useState('');
   const { copiado, copiar } = useCopiar();
 
   const cliente = marcas.find((m) => m.id === clienteId);
@@ -45,11 +44,10 @@ export function GeneradorNombre() {
     ['PLATAFORMA', PLATAFORMAS[canal][plataforma][1], '#FFF6F2'],
     ['FORMATO', FORMATOS[canal][formato][1], '#FF8AC4'],
     ['AÑO', String(anio), '#FFF6F2'],
-    ['MES', String(mes + 1).padStart(2, '0'), '#FFF6F2'],
-    ['DESCRIPCIÓN', codigo(descripcion, '-') || 'DESCRIPCION', descripcion.trim() ? '#C9E265' : 'rgba(255,246,242,.35)']
+    ['MES', String(mes + 1).padStart(2, '0'), '#FFF6F2']
   ];
   const nombre = partes.map(([, v]) => v).join('_');
-  const listo = !!cliente && !!codigo(descripcion);
+  const listo = !!cliente;
 
   return (
     <div style={sx('display: flex; flex-direction: column; gap: 12px;')}>
@@ -86,9 +84,6 @@ export function GeneradorNombre() {
             </select>
           </label>
         </div>
-        <label style={sx(LABEL)}>DESCRIPCIÓN
-          <input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={60} placeholder="Ej: promo navidad" style={sx(CAMPO)} />
-        </label>
       </div>
 
       <div style={sx('padding: 24px 26px; border-radius: 22px; background: #221F26;')}>
@@ -106,9 +101,8 @@ export function GeneradorNombre() {
         <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px;')}>
           <HButton onClick={() => listo && copiar(nombre, 'nombre')} s={`padding: 12px 20px; border: 0; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12px; font-weight: 600; letter-spacing: .1em; cursor: pointer;${listo ? '' : ' opacity: .45; cursor: default;'}`} h={listo ? 'background: #5B10E8; color: #FFF6F2;' : ''}>COPIAR NOMBRE</HButton>
           {copiado === 'nombre' && <span style={sx('font-size: 12.5px; font-weight: 500; color: #C9E265; animation: fade .2s ease;')}>✓ Nombre copiado</span>}
-          {!listo && <span style={sx('font-size: 12.5px; color: rgba(255,246,242,.55);')}>Escribí una descripción para copiarlo.</span>}
         </div>
-        <p style={sx('margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: rgba(255,246,242,.6);')}>Mayúsculas, sin espacios ni tildes, partes separadas por guion bajo y palabras de la descripción por guion medio. La extensión (.png, .mp4) la pone el programa al exportar.</p>
+        <p style={sx('margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: rgba(255,246,242,.6);')}>Mayúsculas, sin espacios ni tildes, partes separadas por guion bajo. La extensión (.png, .mp4) la pone el programa al exportar.</p>
       </div>
     </div>
   );
