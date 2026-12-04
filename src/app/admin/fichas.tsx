@@ -117,8 +117,9 @@ export function EditorFicha({ config, fila }: { config: ConfigFicha; fila: Fila 
     if (nuevo) datos.orden = 999;
     const r = await guardar(config.tabla, datos, fila?.id);
     setGuardando(false);
-    if (r.error) return setMsg({ texto: r.error, tipo: 'error' });
-    setMsg({ texto: '✓ Cambios guardados', tipo: 'ok' });
+    if (r.error && !r.id) return setMsg({ texto: r.error, tipo: 'error' });
+    // Con id y error, se guardó todo salvo algún campo: se avisa pero se sigue.
+    setMsg(r.error ? { texto: r.error, tipo: 'error' } : { texto: '✓ Cambios guardados', tipo: 'ok' });
     if (nuevo || id !== fila?.id) router.replace(`/admin${config.ruta}/${id}`);
     router.refresh();
   }

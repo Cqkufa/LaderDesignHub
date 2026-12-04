@@ -19,15 +19,32 @@ const mensaje = (e: { message: string; code?: string }) =>
 export async function guardar(tabla: string, fila: Record<string, unknown>, idOriginal?: string): Promise<Resultado> {
   validar(tabla);
   const supabase = await createClient();
-  const datos = tabla === 'marcas' ? { ...fila, actualizado: new Date().toISOString() } : fila;
-  const q = idOriginal
-    ? supabase.from(tabla).update(datos).eq('id', idOriginal).select('id').single()
-    : supabase.from(tabla).insert(datos).select('id').single();
-  const { data, error } = await q;
-  if (error) return { error: mensaje(error) };
-  if (tabla.startsWith('marca_') && typeof fila.marca_id === 'string') await tocarMarca(fila.marca_id);
-  revalidatePath('/', 'layout');
-  return { id: data.id };
+  let datos: Record<string, unknown> = tabla === 'marcas' ? { ...fila, actualizado: new Date().toISOString() } : { ...fila };
+  // Si la base todavía no tiene una columna nueva (falta correr el SQL), se guarda el resto
+  // y se avisa solo si en ese campo había algo cargado.
+  const faltantes: string[] = [];
+  for (let intento = 0; intento < 5; intento++) {
+    const q = idOriginal
+      ? supabase.from(tabla).update(datos).eq('id', idOriginal).select('id').single()
+      : supabase.from(tabla).insert(datos).select('id').single();
+    const { data, error } = await q;
+    const columna = error?.message.match(/Could not find the '(\w+)' column/)?.[1];
+    if (columna && columna in datos) {
+      if (datos[columna] !== null && datos[columna] !== '') faltantes.push(columna);
+      const { [columna]: _omitida, ...resto } = datos;
+      void _omitida;
+      datos = resto;
+      continue;
+    }
+    if (error) return { error: mensaje(error) };
+    if (tabla.startsWith('marca_') && typeof fila.marca_id === 'string') await tocarMarca(fila.marca_id);
+    revalidatePath('/', 'layout');
+    if (faltantes.length) {
+      return { id: data.id, error: `Se guardó todo menos ${faltantes.join(' y ')}: a la base le falta esa columna. Corré el SQL de la guía (README) para poder guardarlo.` };
+    }
+    return { id: data.id };
+  }
+  return { error: 'No se pudo guardar: a la base le faltan columnas. Corré el SQL de supabase/schema.sql.' };
 }
 
 export async function borrar(tabla: string, id: string, marcaId?: string): Promise<Resultado> {
