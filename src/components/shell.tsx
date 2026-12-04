@@ -12,7 +12,7 @@ const NAV = 'display: flex; align-items: center; gap: 11px; width: 100%; padding
 const NAV_ON = 'display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: rgba(91,16,232,.08); cursor: pointer; text-align: left; font-size: 13.5px; font-weight: 500; color: #5B10E8; font-family: Poppins, sans-serif;';
 
 export const SECCIONES: [string, string, string][] = [
-  ['/', 'Inicio', '◆'], ['/clientes', 'Clientes', '◐'], ['/recursos', 'Recursos', '▤'], ['/prompts', 'Prompts IA', '✦'], ['/tutoriales', 'Tutoriales', '▶'], ['/guias', 'Guías', '◇']
+  ['/', 'Inicio', '◆'], ['/clientes', 'Clientes', '◐'], ['/recursos', 'Recursos', '▤'], ['/prompts', 'Prompts IA', '✦'], ['/tutoriales', 'Tutoriales', '▶'], ['/guias', 'Guías', '◇'], ['/sistemas-de-diseno', 'Sistemas de diseño', '◈']
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

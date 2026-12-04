@@ -12,7 +12,8 @@ export default function Inicio() {
     { label: 'Recursos', sub: `${d.recursos.length} herramientas y bancos de recursos`, icon: '▤', href: '/recursos' },
     { label: 'Prompts IA', sub: `${n(d.prompts.length, 'prompt probado', 'prompts probados')}`, icon: '✦', href: '/prompts' },
     { label: 'Tutoriales', sub: `${n(d.tutoriales.length, 'tutorial corto', 'tutoriales cortos')}`, icon: '▶', href: '/tutoriales' },
-    { label: 'Guías', sub: 'Medidas, formatos y cómo pedirnos piezas', icon: '◇', href: '/guias' }
+    { label: 'Guías', sub: 'Medidas, formatos y cómo pedirnos piezas', icon: '◇', href: '/guias' },
+    { label: 'Sistemas de diseño', sub: 'Cómo cargar la marca de un cliente en Claude', icon: '◈', href: '/sistemas-de-diseno' }
   ];
   const ejemplos: [string, string][] = [['animar una imagen', '/prompts'], ['encontrar un mockup', '/recursos'], ['crear una voz', '/tutoriales'], ['editar un reel', '/tutoriales'], ['videos de stock', '/recursos']];
 
