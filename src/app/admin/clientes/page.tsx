@@ -19,7 +19,7 @@ export default async function AdminMarcas() {
       <div style={sx('display: flex; flex-direction: column; gap: 8px; margin-top: 30px;')}>
         {(marcas ?? []).map((m) => (
           <HLink key={m.id} href={`/admin/clientes/${m.id}`} s="display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid rgba(34,31,38,.09); border-radius: 16px; background: #FFFFFF; color: #221F26;" h="border-color: rgba(91,16,232,.45); color: #221F26;">
-            <span style={sx(`flex: 0 0 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(34,31,38,.08); background: ${m.logo_url ? `#FFFFFF center / cover no-repeat url("${m.logo_url}")` : `linear-gradient(135deg, ${m.colores[0]}, ${m.colores[1] ?? m.colores[0]})`};`)} />
+            <span style={sx(`flex: 0 0 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(34,31,38,.08); background: ${m.logo_url ? `#FFFFFF center / contain no-repeat url("${m.logo_url}")` : `linear-gradient(135deg, ${m.colores[0]}, ${m.colores[1] ?? m.colores[0]})`};`)} />
             <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;')}>
               <span style={sx('font-size: 15px; font-weight: 500;')}>{m.nombre}</span>
               <span style={sx('font-size: 12px; color: #A8A2AE;')}>{m.sector} · {(m.marca_links as unknown as { count: number }[])[0]?.count ?? 0} links</span>
