@@ -1,6 +1,7 @@
 'use client';
 
 import { useHub } from '@/components/hub';
+import { OCULTAR_TUTORIALES } from '@/lib/visibilidad';
 import { HButton, HDiv, HLink, sx } from '@/components/ui';
 
 export default function Inicio() {
@@ -11,11 +12,11 @@ export default function Inicio() {
     { label: 'Clientes', sub: `${n(d.marcas.length, 'cliente', 'clientes')} con sus recursos`, icon: '◐', href: '/clientes' },
     { label: 'Recursos', sub: `${d.recursos.length} herramientas y bancos de recursos`, icon: '▤', href: '/recursos' },
     { label: 'Prompts IA', sub: `${n(d.prompts.length, 'prompt probado', 'prompts probados')}`, icon: '✦', href: '/prompts' },
-    { label: 'Tutoriales', sub: `${n(d.tutoriales.length, 'tutorial corto', 'tutoriales cortos')}`, icon: '▶', href: '/tutoriales' },
+    ...(OCULTAR_TUTORIALES ? [] : [{ label: 'Tutoriales', sub: `${n(d.tutoriales.length, 'tutorial corto', 'tutoriales cortos')}`, icon: '▶', href: '/tutoriales' }]),
     { label: 'Guías', sub: 'Medidas, formatos y cómo pedirnos piezas', icon: '◇', href: '/guias' },
     { label: 'Sistemas de diseño', sub: 'Cómo cargar la marca de un cliente en Claude', icon: '◈', href: '/sistemas-de-diseno' }
   ];
-  const ejemplos: [string, string][] = [['animar una imagen', '/prompts'], ['encontrar un mockup', '/recursos'], ['crear una voz', '/tutoriales'], ['editar un reel', '/tutoriales'], ['videos de stock', '/recursos']];
+  const ejemplos: [string, string][] = [['animar una imagen', '/prompts'], ['encontrar un mockup', '/recursos'], ['crear una voz', OCULTAR_TUTORIALES ? '/prompts' : '/tutoriales'], ['editar un reel', OCULTAR_TUTORIALES ? '/recursos' : '/tutoriales'], ['videos de stock', '/recursos']];
 
   return (
     <section style={sx('position: relative; overflow: hidden; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 80px 28px 100px; text-align: center; background: #FFF6F2;')} className="sec">

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useHub } from '@/components/hub';
+import { logoBg } from '@/components/marca-util';
 import { Bloque, Encabezado, HA, HButton, HLink, sx, TAB, TAB_ON, useCopiar } from '@/components/ui';
 
 // Guía armada a partir de la ayuda oficial de Claude (diciembre 2026). Los nombres
@@ -49,6 +51,22 @@ const MUDAR: Paso[] = [
   { t: 'Ordenalo', d: 'Cada sistema mudado muestra el botón “Let Claude clean it up”, que ordena su guía, colores y componentes.', ui: ['Let Claude clean it up'] },
   { t: 'Abrilo de vez en cuando', d: 'Si la organización tiene un período de retención para artifacts, un sistema que nadie abre durante ese tiempo se puede borrar. Usar un diseño que lo aplica no cuenta como abrirlo.' }
 ];
+
+// Ejemplo real: los datos salen del lineamiento de UIP Real Estate.
+const UIP_COLORES: [string, string, string][] = [['#E35336', 'Terracota', 'Principal'], ['#C0C0C0', 'Plateado', 'Secundario'], ['#222222', 'Negro', 'Textos y fondos oscuros'], ['#FFF4F2', 'Crema', 'Fondos claros']];
+const UIP_DATOS: [string, string][] = [
+  ['Tipografías', 'Acumin Variable Concept (títulos y logo) y Montserrat (textos).'],
+  ['Logo', 'Versión apilada (UIP arriba, REAL ESTATE abajo) y variante horizontal.'],
+  ['Usos del logo', 'Terracota y gris sobre blanco, blanco sobre terracota y blanco sobre negro.'],
+  ['Personalidad', 'Premium, seria, confiable y moderna, con aire internacional. “REAL ESTATE” siempre legible.']
+];
+const UIP_PEDIDO = `Armá un sistema de diseño para UIP Real Estate a partir del lineamiento de marca que te adjunto. Tomá estos datos tal cual:
+- Paleta: Terracota #E35336 (color principal), Plateado #C0C0C0, Negro #222222 y Crema #FFF4F2 (fondos claros).
+- Tipografía principal: Acumin Variable Concept (títulos y logo). Secundaria: Montserrat (textos).
+- Logo: versión apilada (UIP arriba, REAL ESTATE abajo) y variante horizontal. Usos: terracota y gris sobre blanco, blanco sobre terracota, blanco sobre negro.
+- Personalidad: premium, seria, confiable y moderna, con aire internacional. “REAL ESTATE” siempre legible.
+Incluí componentes pensados para inmobiliaria: botones, tarjetas de propiedad, encabezados y placas de precio.`;
+const UIP_PRUEBA = 'Usando el sistema de diseño de UIP Real Estate, armá un posteo de Instagram 4:5 para el lanzamiento de un edificio de departamentos: foto de fachada, título corto y precio “desde”. Fondo crema y acento terracota.';
 
 const TIPS = [
   'Subí piezas reales terminadas, no solo la paleta: una landing o un carrusel aprobado le enseña más que una lista de colores.',
@@ -103,6 +121,8 @@ export default function SistemasDeDiseno() {
         {pasos.map((p, i) => <PasoCard key={p.t} n={i + 1} p={p} />)}
       </div>
 
+      <EjemploUip />
+
       <div style={sx('margin-top: 52px;')}>
         <Bloque titulo="TIPS" />
         <ul style={sx('margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px;')}>
@@ -142,6 +162,71 @@ function PasoCard({ n, p }: { n: number; p: Paso }) {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function Pedido({ texto, titulo }: { texto: string; titulo: string }) {
+  const { copiado, copiar } = useCopiar();
+  return (
+    <div style={sx('padding: 18px 20px; border-radius: 16px; background: #221F26; color: #FFF6F2;')}>
+      <p style={sx('margin: 0 0 10px; font-size: 9.5px; font-weight: 600; letter-spacing: .16em; color: #C9E265;')}>{titulo}</p>
+      <p style={sx('margin: 0; font-size: 13.5px; line-height: 1.65; font-weight: 300; white-space: pre-wrap;')}>{texto}</p>
+      <div style={sx('display: flex; align-items: center; gap: 12px; margin-top: 14px;')}>
+        <HButton onClick={() => copiar(texto, 'p')} s="padding: 9px 16px; border: 0; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 11px; font-weight: 600; letter-spacing: .1em; cursor: pointer;" h="background: #5B10E8; color: #FFF6F2;">COPIAR</HButton>
+        {copiado === 'p' && <span style={sx('font-size: 12px; font-weight: 500; color: #C9E265; animation: fade .2s ease;')}>✓ Copiado</span>}
+      </div>
+    </div>
+  );
+}
+
+function EjemploUip() {
+  const { marcas } = useHub();
+  const uip = marcas.find((m) => m.id === 'uip-real-estate');
+  return (
+    <div style={sx('margin-top: 56px;')}>
+      <Bloque titulo="EJEMPLO: UIP REAL ESTATE" dato="Así quedaría con un cliente real" />
+      <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 24px 26px; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
+        <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 16px;')}>
+          {uip && <span style={sx(`flex: 0 0 56px; height: 56px; border-radius: 16px; border: 1px solid rgba(34,31,38,.08); background: ${logoBg(uip)};`)} />}
+          <span style={sx('flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px;')}>
+            <span style={sx('font-size: 18px; font-weight: 500; letter-spacing: -.015em;')}>UIP Real Estate</span>
+            <span style={sx('font-size: 12.5px; color: #6E6873;')}>Material para subir en el paso 2: el lineamiento de marca (PDF de 12 páginas) y el logo.</span>
+          </span>
+          <span style={sx('display: flex; flex-wrap: wrap; gap: 8px;')}>
+            {uip?.manual?.url && <HA href={uip.manual.url} s="padding: 10px 16px; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 12.5px; font-weight: 500; white-space: nowrap;" h="background: #E51E9B; color: #FFF6F2;">Abrir lineamiento ↗</HA>}
+            {uip && <HLink href={`/clientes/${uip.id}`} s="padding: 10px 16px; border-radius: 100px; border: 1px solid rgba(34,31,38,.14); color: #221F26; font-size: 12.5px; font-weight: 500; white-space: nowrap;" h="border-color: #5B10E8; color: #5B10E8;">Ver cliente →</HLink>}
+          </span>
+        </div>
+
+        <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 6px;')}>
+          {UIP_COLORES.map(([hex, nombre, uso]) => (
+            <div key={hex} style={sx('display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid rgba(34,31,38,.09);')}>
+              <span style={sx(`display: block; height: 54px; background: ${hex};`)} />
+              <span style={sx('display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;')}>
+                <span style={sx('font-size: 13px; font-weight: 500;')}>{nombre} <span style={sx('font-weight: 400; color: #A8A2AE; font-family: ui-monospace, monospace; font-size: 11.5px;')}>{hex}</span></span>
+                <span style={sx('font-size: 11.5px; color: #6E6873;')}>{uso}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: rgba(34,31,38,.09); border: 1px solid rgba(34,31,38,.09); border-radius: 14px; overflow: hidden;')}>
+          {UIP_DATOS.map(([k, v]) => (
+            <div key={k} style={sx('display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; background: #FFFFFF;')}>
+              <span style={sx('font-size: 9.5px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;')}>{k.toUpperCase()}</span>
+              <span style={sx('font-size: 13px; line-height: 1.5;')}>{v}</span>
+            </div>
+          ))}
+        </div>
+
+        <Pedido titulo="PASO 03 · PEDIDO PARA ARMAR EL SISTEMA" texto={UIP_PEDIDO} />
+        <Pedido titulo="PASO 05 · PIEZA DE PRUEBA" texto={UIP_PRUEBA} />
+
+        <p style={sx('margin: 0; font-size: 12.5px; line-height: 1.6; color: #6E6873;')}>
+          Ojo con las tipografías: Acumin Variable Concept es de Adobe Fonts. Si no subís el archivo de la fuente, Claude puede reemplazarla por una parecida; en ese caso pedile que use la más cercana y lo aclare en el sistema.
+        </p>
       </div>
     </div>
   );

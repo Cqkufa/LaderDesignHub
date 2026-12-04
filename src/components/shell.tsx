@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FORMATOS } from '@/lib/contenido';
+import { OCULTAR_TUTORIALES } from '@/lib/visibilidad';
 import { useAbrir } from './drive';
 import { useHub } from './hub';
 import { HButton, HDiv, HLink, iniciales, norm, sx } from './ui';
@@ -13,7 +14,7 @@ const NAV_ON = 'display: flex; align-items: center; gap: 11px; width: 100%; padd
 
 export const SECCIONES: [string, string, string][] = [
   ['/', 'Inicio', '◆'], ['/clientes', 'Clientes', '◐'], ['/recursos', 'Recursos', '▤'], ['/prompts', 'Prompts IA', '✦'], ['/tutoriales', 'Tutoriales', '▶'], ['/guias', 'Guías', '◇'], ['/sistemas-de-diseno', 'Sistemas de diseño', '◈']
-];
+].filter(([href]) => !(OCULTAR_TUTORIALES && href === '/tutoriales')) as [string, string, string][];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
