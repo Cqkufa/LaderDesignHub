@@ -111,14 +111,17 @@ export default function SistemasDeDiseno() {
         </p>
       </div>
 
-      <div className="sticky-tabs" style={sx('position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 52px 0 0; padding: 10px 0; background: #FFF6F2; border-bottom: 1px solid rgba(34,31,38,.1); overflow-x: auto;')}>
-        {[['claude', 'En Claude (chat)'], ['code', 'En Claude Code'], ['mudar', 'Pasar desde Claude Design']].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setTab(id)} style={sx(tab === id ? TAB_ON : TAB)}>{label}</button>
-        ))}
-      </div>
+      {/* Las pestañas quedan fijas solo mientras se leen los pasos. */}
+      <div>
+        <div className="sticky-tabs" style={sx('position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 52px 0 0; padding: 10px 0; background: #FFF6F2; border-bottom: 1px solid rgba(34,31,38,.1); overflow-x: auto;')}>
+          {[['claude', 'En Claude (chat)'], ['code', 'En Claude Code'], ['mudar', 'Pasar desde Claude Design']].map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setTab(id)} style={sx(tab === id ? TAB_ON : TAB)}>{label}</button>
+          ))}
+        </div>
 
-      <div key={tab} style={sx('margin-top: 26px; display: flex; flex-direction: column; gap: 12px; animation: up .25s ease;')}>
-        {pasos.map((p, i) => <PasoCard key={p.t} n={i + 1} p={p} />)}
+        <div key={tab} style={sx('margin-top: 26px; display: flex; flex-direction: column; gap: 12px; animation: up .25s ease;')}>
+          {pasos.map((p, i) => <PasoCard key={p.t} n={i + 1} p={p} />)}
+        </div>
       </div>
 
       <EjemploUip />
