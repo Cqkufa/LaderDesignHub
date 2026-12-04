@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ModalEjemplo } from '@/components/ejemplo';
 import { useHub } from '@/components/hub';
 import { Bloque, Chips, Encabezado, HButton, HLink, norm, sx, useCopiar } from '@/components/ui';
 import { TIPOS_PROMPT } from '@/lib/contenido';
@@ -75,6 +76,7 @@ export default function Prompts() {
 function TarjetaPrompt({ p }: { p: Prompt }) {
   const { copiado, copiar } = useCopiar();
   const [abierto, setAbierto] = useState(false);
+  const [ejemplo, setEjemplo] = useState(false);
   const hayDetalle = !!p.negative || p.config.length > 0;
   return (
     <article style={sx('display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
@@ -120,7 +122,13 @@ function TarjetaPrompt({ p }: { p: Prompt }) {
         </div>
       )}
 
-      <HLink href={`/prompts/${p.id}`} s="font-size: 12px; font-weight: 500; color: #5B10E8;" h="color: #E51E9B;">{p.video_despues ? 'Ver ficha con video →' : 'Ver ficha →'}</HLink>
+      <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 14px;')}>
+        {p.video_despues && (
+          <HButton onClick={() => setEjemplo(true)} s="display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1px solid rgba(91,16,232,.3); border-radius: 100px; background: rgba(91,16,232,.05); font-size: 12px; font-weight: 500; color: #5B10E8; cursor: pointer;" h="background: #5B10E8; color: #FFF6F2;">▶ Ver ejemplo</HButton>
+        )}
+        <HLink href={`/prompts/${p.id}`} s="font-size: 12px; font-weight: 500; color: #5B10E8;" h="color: #E51E9B;">Ver ficha →</HLink>
+      </div>
+      {ejemplo && <ModalEjemplo p={p} cerrar={() => setEjemplo(false)} />}
     </article>
   );
 }
