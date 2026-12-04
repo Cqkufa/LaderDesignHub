@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ModalEjemplo } from '@/components/ejemplo';
 import { useHub } from '@/components/hub';
 import { Bloque, Chips, Encabezado, HButton, HLink, norm, sx, useCopiar } from '@/components/ui';
@@ -10,6 +10,7 @@ import type { Prompt } from '@/lib/types';
 // Presentación al estilo de la biblioteca de prompts de Claude: el prompt a la vista,
 // listo para copiar, y el detalle en un desplegable.
 
+const ALTO_PROMPT = 65; // 3 líneas de 13px con interlineado 1.65
 const LABEL = 'font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #A8A2AE; width: 92px;';
 const FILA = 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px;';
 const ETIQUETA = 'font-size: 10px; font-weight: 600; letter-spacing: .1em; color: #6E6873; background: #FFF6F2; border: 1px solid rgba(34,31,38,.1); border-radius: 100px; padding: 4px 9px;';
@@ -77,6 +78,17 @@ function TarjetaPrompt({ p }: { p: Prompt }) {
   const { copiado, copiar } = useCopiar();
   const [abierto, setAbierto] = useState(false);
   const [ejemplo, setEjemplo] = useState(false);
+  const [completo, setCompleto] = useState(false);
+  // Se mide si el texto entra en 3 líneas (cambia con el ancho de la pantalla).
+  const [largo, setLargo] = useState(false);
+  const texto = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = texto.current;
+    if (!el) return;
+    const medir = new ResizeObserver(() => setLargo(el.scrollHeight > ALTO_PROMPT + 2));
+    medir.observe(el);
+    return () => medir.disconnect();
+  }, []);
   const hayDetalle = !!p.negative || p.config.length > 0;
   return (
     <article style={sx('display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.09);')}>
@@ -90,10 +102,17 @@ function TarjetaPrompt({ p }: { p: Prompt }) {
       </div>
 
       <div style={sx('position: relative; padding: 16px 18px 14px; border-radius: 14px; background: #221F26; color: #FFF6F2;')}>
-        <p style={sx('margin: 0; font-size: 13px; line-height: 1.65; font-weight: 300; white-space: pre-wrap;')}>{p.prompt}</p>
+        {/* Todos los bloques arrancan con la misma altura (3 líneas); "Ver más" muestra el resto. */}
+        <div style={sx(`position: relative; overflow: hidden; ${largo && !completo ? `height: ${ALTO_PROMPT}px;` : `min-height: ${ALTO_PROMPT}px;`}`)}>
+          <p ref={texto} style={sx('margin: 0; font-size: 13px; line-height: 1.65; font-weight: 300; white-space: pre-wrap;')}>{p.prompt}</p>
+          {largo && !completo && <span style={sx('position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(rgba(34,31,38,0), #221F26); pointer-events: none;')} />}
+        </div>
         <div style={sx('display: flex; align-items: center; gap: 10px; margin-top: 12px;')}>
           <HButton onClick={() => copiar(p.prompt, 'p')} s="padding: 8px 14px; border: 0; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 10.5px; font-weight: 600; letter-spacing: .1em; cursor: pointer;" h="background: #5B10E8; color: #FFF6F2;">COPIAR</HButton>
           {copiado === 'p' && <span style={sx('font-size: 12px; font-weight: 500; color: #C9E265; animation: fade .2s ease;')}>✓ Copiado</span>}
+          {largo && (
+            <HButton onClick={() => setCompleto(!completo)} s="margin-left: auto; border: 0; background: transparent; padding: 4px 2px; font-size: 12px; font-weight: 500; color: rgba(255,246,242,.7); cursor: pointer;" h="color: #C9E265;">{completo ? 'Ver menos ↑' : 'Ver más ↓'}</HButton>
+          )}
         </div>
       </div>
 
