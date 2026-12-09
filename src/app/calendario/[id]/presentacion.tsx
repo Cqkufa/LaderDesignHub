@@ -329,21 +329,20 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
               </button>
             </div>
-            <button type="button" aria-label="Pantalla anterior" onClick={() => avanzar(-1)} style={sx('position: absolute; left: 0; top: 0; bottom: 0; width: 35%; border: 0; background: transparent; cursor: w-resize;')} />
-            <button type="button" aria-label="Pantalla siguiente" onClick={() => avanzar(1)} style={sx('position: absolute; right: 0; top: 0; bottom: 0; width: 65%; border: 0; background: transparent; cursor: e-resize;')} />
+            <button type="button" aria-label="Ver en grande" onClick={() => abrir({ imagenes: actual.imagenes, i: pantalla, titulo: actual.titulo })} style={sx('position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-in;')} />
             <div style={sx('position: absolute; left: 10px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 14px; z-index: 3; color: #FFFFFF;')}>
               <button type="button" onClick={() => setResponder((r) => ({ id: actual.id, n: r.n + 1 }))} style={sx('flex: 1; min-width: 0; height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.75); border-radius: 100px; background: transparent; color: #FFFFFF; font: inherit; font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text;')}>Respondé a {usuario}…</button>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M12 20.5s-8-4.6-8-10.6A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.9c0 6-8 10.6-8 10.6z" /></svg>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M21.5 3.5 2.5 9.8l7.3 3.1 3.1 7.6z" /><path d="m9.8 12.9 11.7-9.4" /></svg>
             </div>
           </div>
-          {!primera && <button type="button" aria-label="Anterior" onClick={() => avanzar(-1)} className="cal-flecha" style={sx(FLECHA + ' left: -20px;')}><Chevron dir="izq" /></button>}
-          {!ultima && <button type="button" aria-label="Siguiente" onClick={() => avanzar(1)} className="cal-flecha" style={sx(FLECHA + ' right: -20px;')}><Chevron dir="der" /></button>}
+          {!primera && <button type="button" aria-label="Anterior" onClick={() => avanzar(-1)} className="cal-flecha izq" style={sx(FLECHA + ' left: -20px;')}><Chevron dir="izq" /></button>}
+          {!ultima && <button type="button" aria-label="Siguiente" onClick={() => avanzar(1)} className="cal-flecha der" style={sx(FLECHA + ' right: -20px;')}><Chevron dir="der" /></button>}
         </div>
 
         <div style={sx(`display: flex; flex-direction: column; gap: 14px; padding: 8px ${editor ? '48px' : '4px'} 8px 4px; min-width: 0;`)}>
           <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {num(h)} DE {piezas.length}{actual.imagenes.length > 1 ? ` · PANTALLA ${pantalla + 1} DE ${actual.imagenes.length}` : ''}{actual.fecha ? ` · ${actual.fecha}` : ''}</span>
-          <p style={sx('margin: 0; font-size: 15px; line-height: 1.6; color: #6E6873;')}>Tocá la historia para pasar de pantalla, o elegí otra arriba.</p>
+          <p style={sx('margin: 0; font-size: 15px; line-height: 1.6; color: #6E6873;')}>Pasá de pantalla con las flechas. Tocá la historia para verla en grande.</p>
           {error && <span style={sx('font-size: 12.5px; font-weight: 500; color: #C8156F;')}>{error}</span>}
           <div style={sx('margin-top: 6px; padding-top: 20px; border-top: 1px solid rgba(34,31,38,.08);')}>
             {/* Una instancia por historia, ocultas las demás, para no perder lo recién comentado al cambiar. */}
