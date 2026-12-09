@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCalendario } from '@/lib/data';
 import { nombreMes } from '@/lib/meses';
 import { Presentacion } from './presentacion';
+import { VistaInstagram, VistaSlides, VistaVisor } from './variantes';
 
 // Página que se le comparte al cliente: solo su calendario, sin el resto del hub.
 
@@ -19,8 +20,13 @@ export async function generateMetadata({ params }: PageProps<'/calendario/[id]'>
   };
 }
 
-export default async function CalendarioPage({ params }: PageProps<'/calendario/[id]'>) {
+export default async function CalendarioPage({ params, searchParams }: PageProps<'/calendario/[id]'>) {
   const cal = await getCalendario((await params).id);
   if (!cal || !cal.publicado) notFound();
+  // Diagramaciones en prueba.
+  const vista = (await searchParams).vista;
+  if (vista === 'instagram') return <VistaInstagram cal={cal} />;
+  if (vista === 'visor') return <VistaVisor cal={cal} />;
+  if (vista === 'slides') return <VistaSlides cal={cal} />;
   return <Presentacion cal={cal} />;
 }

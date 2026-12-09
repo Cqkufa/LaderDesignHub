@@ -59,3 +59,11 @@ button { color: #221F26; }
   .cal-sec { padding-left: 18px !important; padding-right: 18px !important; }
   .cal-nav-links { display: none !important; }
 }
+
+/* Diagramaciones en prueba del calendario */
+@media (max-width: 900px) {
+  .v-dos { grid-template-columns: minmax(0, 1fr) !important; gap: 36px !important; }
+  .v-dos > * { order: 0 !important; justify-self: stretch !important; }
+  .v-visor { grid-template-columns: minmax(0, 1fr) !important; }
+  .v-visor > aside { position: static !important; max-height: none !important; display: flex; gap: 8px; overflow-x: auto; }
+}
