@@ -34,7 +34,7 @@ export function Presentacion({ cal, editor = false }: { cal: CalendarioCompleto;
         <section key={s.tipo} id={s.tipo} className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
           <EncabezadoSeccion titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`} />
           {s.tipo === 'historia' ? (
-            <Historias piezas={s.piezas} abrir={setLb} editor={editor} calId={cal.id} comentarios={cal.comentarios} />
+            <Historias piezas={s.piezas} abrir={setLb} editor={editor} calId={cal.id} comentarios={cal.comentarios} marca={cal.marca} />
           ) : (
             <div style={sx('display: flex; flex-direction: column; gap: 28px;')}>
               {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} calId={cal.id} comentarios={cal.comentarios} editor={editor} />)}
@@ -230,7 +230,9 @@ function BotonFlecha({ dir, deshabilitado, onClick }: { dir: 'izq' | 'der'; desh
 }
 
 /** Historias tipo Instagram: burbujas arriba, una historia grande y sus comentarios al lado. */
-function Historias({ piezas: iniciales, abrir, editor, calId, comentarios }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void; editor: boolean; calId: string; comentarios: CalendarioComentario[] }) {
+function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void; editor: boolean; calId: string; comentarios: CalendarioComentario[]; marca: CalendarioCompleto['marca'] }) {
+  const [responder, setResponder] = useState({ id: '', n: 0 });
+  const usuario = marca.nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9._]/g, '');
   const [piezas, setPiezas] = useState(() => iniciales.filter((p) => p.imagenes.length));
   const [h, setH] = useState(0);
   const [k, setK] = useState(0);
@@ -314,14 +316,26 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios }: { p
           <div style={sx('position: relative; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #F3ECE8;')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={actual.imagenes[pantalla]} src={actual.imagenes[pantalla]} alt={`Historia ${num(h)} — pantalla ${pantalla + 1}`} style={sx('display: block; width: 100%; height: 100%; object-fit: cover; animation: fade .2s ease;')} />
-            <div style={sx('position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 2;')}>
-              {actual.imagenes.map((src, j) => <span key={src + j} style={sx(`flex: 1; height: 3px; border-radius: 100px; background: ${j <= pantalla ? '#FFFFFF' : 'rgba(255,255,255,.4)'}; box-shadow: 0 0 0 1px rgba(20,16,26,.12), 0 1px 4px rgba(0,0,0,.25);`)} />)}
+            <div style={sx('position: absolute; inset: 0 0 auto; height: 22%; background: linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,0)); pointer-events: none;')} />
+            <div style={sx('position: absolute; inset: auto 0 0; height: 20%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.4)); pointer-events: none;')} />
+            <div style={sx('position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 3px; z-index: 2; pointer-events: none;')}>
+              {actual.imagenes.map((src, j) => <span key={src + j} style={sx(`flex: 1; height: 2px; border-radius: 100px; background: ${j <= pantalla ? '#FFFFFF' : 'rgba(255,255,255,.35)'};`)} />)}
+            </div>
+            <div style={sx('position: absolute; top: 18px; left: 12px; right: 10px; display: flex; align-items: center; gap: 9px; z-index: 3; color: #FFFFFF; pointer-events: none;')}>
+              <span style={sx(`flex: none; width: 30px; height: 30px; border-radius: 100px; background: #FFFFFF ${marca.logo_url ? `center / 78% no-repeat url("${marca.logo_url}")` : ''}; box-shadow: 0 0 0 1px rgba(255,255,255,.3);`)} />
+              <span style={sx('font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.35);')}>{usuario}</span>
+              {actual.fecha && <span style={sx('font-size: 13px; color: rgba(255,255,255,.7); text-shadow: 0 1px 3px rgba(0,0,0,.35);')}>{actual.fecha}</span>}
+              <button type="button" aria-label="Ver en grande" title="Ver en grande" onClick={() => abrir({ imagenes: actual.imagenes, i: pantalla, titulo: actual.titulo })} style={sx('margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #FFFFFF; cursor: zoom-in; pointer-events: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4));')}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+              </button>
             </div>
             <button type="button" aria-label="Pantalla anterior" onClick={() => avanzar(-1)} style={sx('position: absolute; left: 0; top: 0; bottom: 0; width: 35%; border: 0; background: transparent; cursor: w-resize;')} />
             <button type="button" aria-label="Pantalla siguiente" onClick={() => avanzar(1)} style={sx('position: absolute; right: 0; top: 0; bottom: 0; width: 65%; border: 0; background: transparent; cursor: e-resize;')} />
-            <button type="button" aria-label="Ver en grande" onClick={() => abrir({ imagenes: actual.imagenes, i: pantalla, titulo: actual.titulo })} style={sx('position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 100px; background: rgba(20,16,26,.55); color: #FFFFFF; cursor: zoom-in; z-index: 2;')}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-            </button>
+            <div style={sx('position: absolute; left: 10px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 14px; z-index: 3; color: #FFFFFF;')}>
+              <button type="button" onClick={() => setResponder((r) => ({ id: actual.id, n: r.n + 1 }))} style={sx('flex: 1; min-width: 0; height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.75); border-radius: 100px; background: transparent; color: #FFFFFF; font: inherit; font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text;')}>Respondé a {usuario}…</button>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M12 20.5s-8-4.6-8-10.6A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.9c0 6-8 10.6-8 10.6z" /></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M21.5 3.5 2.5 9.8l7.3 3.1 3.1 7.6z" /><path d="m9.8 12.9 11.7-9.4" /></svg>
+            </div>
           </div>
           {!primera && <button type="button" aria-label="Anterior" onClick={() => avanzar(-1)} className="cal-flecha" style={sx(FLECHA + ' left: -20px;')}><Chevron dir="izq" /></button>}
           {!ultima && <button type="button" aria-label="Siguiente" onClick={() => avanzar(1)} className="cal-flecha" style={sx(FLECHA + ' right: -20px;')}><Chevron dir="der" /></button>}
@@ -335,7 +349,7 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios }: { p
             {/* Una instancia por historia, ocultas las demás, para no perder lo recién comentado al cambiar. */}
             {piezas.map((p, n) => (
               <div key={p.id} style={sx(n === h ? '' : 'display: none;')}>
-                <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: `Historia ${num(n)}` }]} iniciales={comentarios} placa={p.imagenes.length > 1 ? (n === h ? pantalla + 1 : 1) : null} etiquetaPlaca="Pantalla" nombrePieza="historia" />
+                <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: `Historia ${num(n)}` }]} iniciales={comentarios} placa={p.imagenes.length > 1 ? (n === h ? pantalla + 1 : 1) : null} etiquetaPlaca="Pantalla" nombrePieza="historia" abrirCon={responder.id === p.id ? responder.n : 0} />
               </div>
             ))}
           </div>

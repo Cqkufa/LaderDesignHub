@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HButton, sx } from '@/components/ui';
 import type { CalendarioComentario } from '@/lib/types';
 import { comentar } from './comentar';
@@ -20,8 +20,8 @@ function cuando(iso: string) {
   return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 }
 
-export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPlaca = 'Placa', nombrePieza = 'pieza' }: {
-  calId: string; piezas: { id: string; etiqueta: string }[]; iniciales: CalendarioComentario[]; placa?: number | null; etiquetaPlaca?: string; nombrePieza?: string;
+export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPlaca = 'Placa', nombrePieza = 'pieza', abrirCon = 0 }: {
+  calId: string; piezas: { id: string; etiqueta: string }[]; iniciales: CalendarioComentario[]; placa?: number | null; etiquetaPlaca?: string; nombrePieza?: string; abrirCon?: number;
 }) {
   const ids = new Set(piezas.map((p) => p.id));
   const [lista, setLista] = useState(() => iniciales.filter((c) => ids.has(c.pieza_id)));
@@ -35,10 +35,26 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
   const varias = piezas.length > 1;
   const etiqueta = (id: string) => piezas.find((p) => p.id === id)?.etiqueta ?? '';
 
+  const caja = useRef<HTMLDivElement>(null);
   function abrir() {
     if (!nombre) setNombre(leerNombre());
     setAbierto(true);
   }
+  // Abrir desde afuera (la barra "Respondé a…" de la historia).
+  const [pedido, setPedido] = useState(abrirCon);
+  if (abrirCon !== pedido) {
+    setPedido(abrirCon);
+    if (abrirCon) { if (!nombre) setNombre(leerNombre()); setAbierto(true); }
+  }
+  useEffect(() => {
+    if (!abrirCon) return;
+    requestAnimationFrame(() => {
+      const ta = caja.current?.querySelector('textarea');
+      ta?.focus({ preventScroll: true });
+      const r = caja.current?.getBoundingClientRect();
+      if (r && (r.bottom > window.innerHeight || r.top < 0)) caja.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [abrirCon]);
 
   async function enviar() {
     setError('');
@@ -85,7 +101,7 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
       )}
 
       {abierto && (
-        <div style={sx('display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #FAF7F5; border: 1px solid rgba(34,31,38,.08); animation: up .2s ease;')}>
+        <div ref={caja} style={sx('display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #FAF7F5; border: 1px solid rgba(34,31,38,.08); animation: up .2s ease;')}>
           {varias && (
             <select value={piezaId} onChange={(e) => setPiezaId(e.target.value)} style={sx(CAMPO)}>
               {piezas.map((p) => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
