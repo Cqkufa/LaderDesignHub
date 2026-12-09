@@ -5,6 +5,7 @@ import { HButton, sx, useCopiar } from '@/components/ui';
 import { nombreMes, resumenPiezas } from '@/lib/meses';
 import type { CalendarioComentario, CalendarioCompleto, CalendarioPieza } from '@/lib/types';
 import { Comentarios } from './comentarios';
+import { EditorCopy, elegirImagen, guardarPieza, Lapiz, subirImagen, type Accion } from './edicion';
 
 // Presentación del calendario para el cliente, con la identidad de Lader:
 // portada oscura, piezas sobre crema, cada pieza con su visor y su copy.
@@ -19,7 +20,7 @@ const TIPOS: { tipo: CalendarioPieza['tipo']; titulo: string; singular: string; 
 
 export interface Lightbox { imagenes: string[]; i: number; titulo: string }
 
-export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
+export function Presentacion({ cal, editor = false }: { cal: CalendarioCompleto; editor?: boolean }) {
   const [lb, setLb] = useState<Lightbox | null>(null);
   const mes = nombreMes(cal.mes);
   const secciones = TIPOS.map((t) => ({ ...t, piezas: cal.piezas.filter((p) => p.tipo === t.tipo) })).filter((s) => s.piezas.length);
@@ -34,14 +35,14 @@ export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
           <EncabezadoSeccion titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`} />
           {s.tipo === 'historia' ? (
             <>
-              <Historias piezas={s.piezas} abrir={setLb} />
+              <Historias piezas={s.piezas} abrir={setLb} editor={editor} calId={cal.id} />
               <div style={sx('margin-top: 34px; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07);')}>
                 <Comentarios calId={cal.id} piezas={s.piezas.map((p, n) => ({ id: p.id, etiqueta: `Historia ${String(n + 1).padStart(2, '0')}` }))} iniciales={cal.comentarios} />
               </div>
             </>
           ) : (
             <div style={sx('display: flex; flex-direction: column; gap: 28px;')}>
-              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} calId={cal.id} comentarios={cal.comentarios} />)}
+              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} calId={cal.id} comentarios={cal.comentarios} editor={editor} />)}
             </div>
           )}
         </section>
@@ -116,18 +117,63 @@ function EncabezadoSeccion({ titulo, dato }: { titulo: string; dato: string }) {
   );
 }
 
-function Pieza({ p, n, etiqueta, ratio, abrir, calId, comentarios }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void; calId: string; comentarios: CalendarioComentario[] }) {
+function Pieza({ p: inicial, n, etiqueta, ratio, abrir, calId, comentarios, editor }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void; calId: string; comentarios: CalendarioComentario[]; editor: boolean }) {
   const vertical = ratio === '9 / 16';
+  const [p, setP] = useState(inicial);
   const [placa, setPlaca] = useState(0);
+  const [editando, setEditando] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+  const nombrePlaca = p.tipo === 'reel' ? 'imagen' : 'placa';
+  const actual = Math.min(placa, Math.max(0, p.imagenes.length - 1));
+
+  async function cambiarImagenes(imagenes: string[]) {
+    await guardarPieza(p.id, { imagenes });
+    setP({ ...p, imagenes });
+    setPlaca(0);
+  }
+  async function correr(tarea: () => Promise<void>) {
+    setError(''); setOcupado(true);
+    try { await tarea(); } catch (e) { setError((e as Error).message); }
+    setOcupado(false);
+  }
+  const acciones: Accion[] = [
+    { label: 'Editar título y copy', onClick: () => setEditando(true) },
+    ...(p.imagenes.length ? [{ label: `Reemplazar ${nombrePlaca} ${actual + 1}`, onClick: () => correr(async () => {
+      const f = await elegirImagen(); if (!f) return;
+      const url = await subirImagen(f, `calendarios/${calId}`);
+      await cambiarImagenes(p.imagenes.map((x, k) => (k === actual ? url : x)));
+    }) }] : []),
+    { label: `Agregar ${nombrePlaca} al final`, onClick: () => correr(async () => {
+      const f = await elegirImagen(); if (!f) return;
+      const url = await subirImagen(f, `calendarios/${calId}`);
+      await cambiarImagenes([...p.imagenes, url]);
+    }) },
+    ...(p.imagenes.length ? [{ label: `Eliminar ${nombrePlaca} ${actual + 1}`, peligro: true, onClick: () => correr(async () => {
+      if (!confirm(`¿Eliminar la ${nombrePlaca} ${actual + 1} de esta pieza?`)) return;
+      await cambiarImagenes(p.imagenes.filter((_, k) => k !== actual));
+      setPlaca(0);
+    }) }] : [])
+  ];
+
   return (
-    <article className="cal-pieza" style={sx(`display: grid; grid-template-columns: ${vertical ? 'minmax(0, 340px)' : 'minmax(0, 460px)'} minmax(0, 1fr); gap: 44px; align-items: start; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
-      <Visor p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} onPlaca={setPlaca} />
-      <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 8px 4px; min-width: 0;')}>
+    <article className="cal-pieza" style={sx(`position: relative; display: grid; grid-template-columns: ${vertical ? 'minmax(0, 340px)' : 'minmax(0, 460px)'} minmax(0, 1fr); gap: 44px; align-items: start; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
+      {editor && <div style={sx('position: absolute; top: 18px; right: 18px; z-index: 5;')}><Lapiz acciones={acciones} ocupado={ocupado} /></div>}
+      <Visor key={p.imagenes.join('|')} p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} onPlaca={setPlaca} />
+      <div style={sx(`display: flex; flex-direction: column; gap: 14px; padding: 8px ${editor ? '48px' : '4px'} 8px 4px; min-width: 0;`)}>
         <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
-        {p.titulo && <h3 style={sx('margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance;')}>{p.titulo}</h3>}
-        <Copy texto={p.copy} />
+        {error && <span style={sx('font-size: 12.5px; font-weight: 500; color: #C8156F;')}>{error}</span>}
+        {editando ? (
+          <EditorCopy titulo={p.titulo} copy={p.copy} onCancelar={() => setEditando(false)}
+            onGuardar={async (titulo, copy) => { await guardarPieza(p.id, { titulo, copy }); setP({ ...p, titulo, copy }); setEditando(false); }} />
+        ) : (
+          <>
+            {p.titulo && <h3 style={sx('margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance;')}>{p.titulo}</h3>}
+            <Copy texto={p.copy} />
+          </>
+        )}
         <div style={sx('margin-top: 10px; padding-top: 20px; border-top: 1px solid rgba(34,31,38,.08);')}>
-          <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: p.titulo }]} iniciales={comentarios} placa={p.imagenes.length > 1 && !p.video_url ? placa + 1 : null} etiquetaPlaca={p.tipo === 'reel' ? 'Imagen' : 'Placa'} />
+          <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: p.titulo }]} iniciales={comentarios} placa={p.imagenes.length > 1 && !p.video_url ? actual + 1 : null} etiquetaPlaca={p.tipo === 'reel' ? 'Imagen' : 'Placa'} />
         </div>
       </div>
     </article>
@@ -210,27 +256,46 @@ function BotonFlecha({ dir, deshabilitado, onClick }: { dir: 'izq' | 'der'; desh
   );
 }
 
-/** Historias en grilla: cada una con sus pantallas una al lado de la otra y su título arriba. */
-function Historias({ piezas, abrir }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void }) {
+/** Historias en grilla: cada una con sus pantallas una al lado de la otra. */
+function Historias({ piezas: iniciales, abrir, editor, calId }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void; editor: boolean; calId: string }) {
+  const [piezas, setPiezas] = useState(iniciales);
+  const [ocupado, setOcupado] = useState('');
+  const [error, setError] = useState('');
   const todas = piezas.flatMap((p) => p.imagenes.map((src) => ({ src, titulo: p.titulo })));
+
+  async function cambiar(p: CalendarioPieza, imagenes: string[], clave: string) {
+    setError(''); setOcupado(clave);
+    try { await guardarPieza(p.id, { imagenes }); setPiezas(piezas.map((x) => (x.id === p.id ? { ...x, imagenes } : x))); } catch (e) { setError((e as Error).message); }
+    setOcupado('');
+  }
+  const acciones = (p: CalendarioPieza, k: number): Accion[] => [
+    { label: 'Reemplazar pantalla', onClick: async () => { const f = await elegirImagen(); if (!f) return; setOcupado(`${p.id}-${k}`); try { const url = await subirImagen(f, `calendarios/${calId}`); await cambiar(p, p.imagenes.map((x, j) => (j === k ? url : x)), `${p.id}-${k}`); } catch (e) { setError((e as Error).message); setOcupado(''); } } },
+    { label: 'Agregar pantalla después', onClick: async () => { const f = await elegirImagen(); if (!f) return; setOcupado(`${p.id}-${k}`); try { const url = await subirImagen(f, `calendarios/${calId}`); await cambiar(p, [...p.imagenes.slice(0, k + 1), url, ...p.imagenes.slice(k + 1)], `${p.id}-${k}`); } catch (e) { setError((e as Error).message); setOcupado(''); } } },
+    { label: 'Eliminar pantalla', peligro: true, onClick: () => { if (confirm('¿Eliminar esta pantalla de la historia?')) cambiar(p, p.imagenes.filter((_, j) => j !== k), `${p.id}-${k}`); } }
+  ];
+
   return (
-    <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 28px;')}>
-      {piezas.map((p, n) => (
-        <div key={p.id} className="cal-historia" style={sx(`display: flex; flex-direction: column; gap: 12px; width: calc(${p.imagenes.length} * var(--hw) + ${p.imagenes.length - 1} * 10px); max-width: 100%;`)}>
-          <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.imagenes.length > 1 ? ` · ${p.imagenes.length} PANTALLAS` : ''}</span>
-          <div style={sx('display: flex; gap: 10px;')}>
-            {p.imagenes.map((src) => (
-              <div key={src} style={sx('flex: 1 1 0; min-width: 0;')}>
-                <Tarjeta onClick={() => abrir({ imagenes: todas.map((t) => t.src), i: todas.findIndex((t) => t.src === src), titulo: p.titulo })}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={p.titulo || 'Historia'} loading="lazy" style={sx('display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;')} />
-                </Tarjeta>
-              </div>
-            ))}
+    <>
+      {error && <p style={sx('margin: 0 0 16px; font-size: 13px; font-weight: 500; color: #C8156F;')}>{error}</p>}
+      <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 28px;')}>
+        {piezas.filter((p) => p.imagenes.length).map((p, n) => (
+          <div key={p.id} className="cal-historia" style={sx(`display: flex; flex-direction: column; gap: 12px; width: calc(${p.imagenes.length} * var(--hw) + ${p.imagenes.length - 1} * 10px); max-width: 100%;`)}>
+            <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.imagenes.length > 1 ? ` · ${p.imagenes.length} PANTALLAS` : ''}</span>
+            <div style={sx('display: flex; gap: 10px;')}>
+              {p.imagenes.map((src, k) => (
+                <div key={src} style={sx('position: relative; flex: 1 1 0; min-width: 0;')}>
+                  <Tarjeta onClick={() => abrir({ imagenes: todas.map((t) => t.src), i: todas.findIndex((t) => t.src === src), titulo: p.titulo })}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={p.titulo || 'Historia'} loading="lazy" style={sx('display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;')} />
+                  </Tarjeta>
+                  {editor && <div style={sx('position: absolute; top: 10px; right: 10px;')}><Lapiz chico acciones={acciones(p, k)} ocupado={ocupado === `${p.id}-${k}`} /></div>}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getCalendario } from '@/lib/data';
+import { getCalendario, getPerfil } from '@/lib/data';
 import { nombreMes } from '@/lib/meses';
 import { Presentacion } from './presentacion';
 import { VistaInstagram } from './variantes';
@@ -26,5 +26,7 @@ export default async function CalendarioPage({ params, searchParams }: PageProps
   // ?vista=instagram: versión alternativa con el feed del perfil.
   const vista = (await searchParams).vista ?? cal.vista;
   if (vista === 'instagram') return <VistaInstagram cal={cal} />;
-  return <Presentacion cal={cal} />;
+  // Quien está logueado en el hub (no lector) ve el lápiz para editar placas y copy.
+  const perfil = await getPerfil();
+  return <Presentacion cal={cal} editor={!!perfil && perfil.rol !== 'lector'} />;
 }
