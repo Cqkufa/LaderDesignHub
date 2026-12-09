@@ -301,3 +301,18 @@ drop policy if exists "comentarios leer" on public.calendario_comentarios;
 create policy "comentarios leer" on public.calendario_comentarios for select using (true);
 drop policy if exists "comentarios editar" on public.calendario_comentarios;
 create policy "comentarios editar" on public.calendario_comentarios for all using (public.es_editor()) with check (public.es_editor());
+-- Comentarios internos de la CM (el cliente no los ve) y link privado de edición por calendario.
+alter table public.calendario_comentarios add column if not exists rol text not null default 'cliente';
+alter table public.calendario_comentarios drop constraint if exists calendario_comentarios_rol;
+alter table public.calendario_comentarios add constraint calendario_comentarios_rol check (rol in ('cliente', 'cm'));
+drop policy if exists "comentarios leer" on public.calendario_comentarios;
+create policy "comentarios leer" on public.calendario_comentarios for select using (rol = 'cliente' or public.es_editor());
+
+create table if not exists public.calendario_accesos (
+  calendario_id uuid primary key references public.calendarios on delete cascade,
+  token uuid not null default gen_random_uuid(),
+  creado timestamptz not null default now()
+);
+alter table public.calendario_accesos enable row level security;
+drop policy if exists "accesos equipo" on public.calendario_accesos;
+create policy "accesos equipo" on public.calendario_accesos for all using (public.es_editor()) with check (public.es_editor());

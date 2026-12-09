@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCalendario, getPerfil } from '@/lib/data';
 import { nombreMes } from '@/lib/meses';
+import { tokenValido } from './acciones';
 import { Presentacion } from './presentacion';
 import { VistaInstagram } from './variantes';
 
@@ -22,11 +23,18 @@ export async function generateMetadata({ params }: PageProps<'/calendario/[id]'>
 
 export default async function CalendarioPage({ params, searchParams }: PageProps<'/calendario/[id]'>) {
   const cal = await getCalendario((await params).id);
-  if (!cal || !cal.publicado) notFound();
+  if (!cal) notFound();
+  const sp = await searchParams;
+  // ?cm=token: link privado de la CM (edita todo y ve los comentarios internos).
+  const token = typeof sp.cm === 'string' ? sp.cm : null;
+  const esCM = await tokenValido(cal.id, token);
+  const perfil = esCM ? null : await getPerfil();
+  const modo = esCM ? 'cm' : perfil && perfil.rol !== 'lector' ? 'equipo' : 'cliente';
+  if (!cal.publicado && modo === 'cliente') notFound();
+  // El cliente solo ve sus propios comentarios, no los internos de la CM.
+  const visible = modo === 'cliente' ? { ...cal, comentarios: cal.comentarios.filter((c) => c.rol !== 'cm') } : cal;
   // ?vista=instagram: versión alternativa con el feed del perfil.
-  const vista = (await searchParams).vista ?? cal.vista;
-  if (vista === 'instagram') return <VistaInstagram cal={cal} />;
-  // Quien está logueado en el hub (no lector) ve el lápiz para editar placas y copy.
-  const perfil = await getPerfil();
-  return <Presentacion cal={cal} editor={!!perfil && perfil.rol !== 'lector'} />;
+  const vista = sp.vista ?? cal.vista;
+  if (vista === 'instagram') return <VistaInstagram cal={visible} />;
+  return <Presentacion cal={visible} modo={modo} token={esCM ? token : null} />;
 }

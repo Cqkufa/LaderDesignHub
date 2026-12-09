@@ -1,32 +1,39 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { HButton, sx } from '@/components/ui';
 import { createClient } from '@/lib/supabase/client';
 import type { CalendarioPieza } from '@/lib/types';
-import { borrar, guardar } from '../../admin/actions';
+import { eliminarPieza, editarPieza, urlSubida, type Acceso } from './acciones';
 
-// Edición rápida desde la presentación. Solo se muestra a quien está logueado en el hub
-// (los permisos reales los aplica Supabase: un visitante no puede guardar nada).
+// Edición rápida desde la presentación: para el equipo logueado o la CM con su link privado.
+// Los permisos se validan en el servidor (acciones.ts): un visitante no puede guardar nada.
 
-export async function subirImagen(f: File, carpeta: string): Promise<string> {
+export type Modo = 'cliente' | 'cm' | 'equipo';
+export const AccesoCtx = createContext<Acceso & { modo: Modo }>({ calId: '', token: null, modo: 'cliente' });
+export const useAcceso = () => useContext(AccesoCtx);
+
+export async function subirImagen(f: File, acc: Acceso): Promise<string> {
   if (!f.type.startsWith('image/')) throw new Error('Elegí una imagen.');
   if (f.size > 50 * 1024 * 1024) throw new Error('La imagen pesa más de 50 MB.');
   const ext = f.name.split('.').pop()?.toLowerCase() || 'jpg';
-  const path = `${carpeta}/${crypto.randomUUID()}.${ext}`;
+  const r = await urlSubida(acc, ext);
+  if (r.error || !r.path) throw new Error(r.error ?? 'No se pudo subir.');
   const supabase = createClient();
-  const { error } = await supabase.storage.from('archivos').upload(path, f, { contentType: f.type, cacheControl: '31536000' });
+  const { error } = r.token
+    ? await supabase.storage.from('archivos').uploadToSignedUrl(r.path, r.token, f, { contentType: f.type, cacheControl: '31536000' })
+    : await supabase.storage.from('archivos').upload(r.path, f, { contentType: f.type, cacheControl: '31536000' });
   if (error) throw new Error(error.message);
-  return supabase.storage.from('archivos').getPublicUrl(path).data.publicUrl;
+  return r.url ?? supabase.storage.from('archivos').getPublicUrl(r.path).data.publicUrl;
 }
 
-export async function guardarPieza(id: string, cambios: Partial<Pick<CalendarioPieza, 'imagenes' | 'titulo' | 'copy'>>) {
-  const r = await guardar('calendario_piezas', cambios, id);
+export async function guardarPieza(acc: Acceso, id: string, cambios: Partial<Pick<CalendarioPieza, 'imagenes' | 'titulo' | 'copy'>>) {
+  const r = await editarPieza(acc, id, cambios);
   if (r.error) throw new Error(r.error);
 }
 
-export async function borrarPieza(id: string) {
-  const r = await borrar('calendario_piezas', id);
+export async function borrarPieza(acc: Acceso, id: string) {
+  const r = await eliminarPieza(acc, id);
   if (r.error) throw new Error(r.error);
 }
 
@@ -79,10 +86,11 @@ export function elegirImagenes(varias = true): Promise<File[]> {
 }
 
 /** Panel único para editar una pieza: título, copy y placas (reordenar, reemplazar, agregar, quitar). */
-export function EditorPieza({ pieza, nombre, nombrePlaca, conCopy = true, carpeta, onGuardado, onEliminado, onCerrar }: {
-  pieza: CalendarioPieza; nombre: string; nombrePlaca: string; conCopy?: boolean; carpeta: string;
+export function EditorPieza({ pieza, nombre, nombrePlaca, conCopy = true, onGuardado, onEliminado, onCerrar }: {
+  pieza: CalendarioPieza; nombre: string; nombrePlaca: string; conCopy?: boolean;
   onGuardado: (p: CalendarioPieza) => void; onEliminado: () => void; onCerrar: () => void;
 }) {
+  const acc = useAcceso();
   const [titulo, setTitulo] = useState(pieza.titulo);
   const [copy, setCopy] = useState(pieza.copy);
   const [imagenes, setImagenes] = useState(pieza.imagenes);
@@ -107,7 +115,7 @@ export function EditorPieza({ pieza, nombre, nombrePlaca, conCopy = true, carpet
     if (!files.length) return;
     setError(''); setSubiendo((n) => n + files.length);
     try {
-      const urls = await Promise.all(files.map((f) => subirImagen(f, carpeta)));
+      const urls = await Promise.all(files.map((f) => subirImagen(f, acc)));
       setImagenes((xs) => (reemplazar === undefined ? [...xs, ...urls] : xs.map((x, j) => (j === reemplazar ? urls[0] : x))));
     } catch (e) { setError((e as Error).message); }
     setSubiendo((n) => n - files.length);
@@ -117,14 +125,14 @@ export function EditorPieza({ pieza, nombre, nombrePlaca, conCopy = true, carpet
     setGuardando(true); setError('');
     try {
       const c = { titulo: titulo.trim(), copy, imagenes };
-      await guardarPieza(pieza.id, c);
+      await guardarPieza(acc, pieza.id, c);
       onGuardado({ ...pieza, ...c });
     } catch (e) { setError((e as Error).message); setGuardando(false); }
   }
   async function eliminar() {
     if (!confirm(`¿Eliminar esta pieza completa? También se borran sus comentarios. No se puede deshacer.`)) return;
     setGuardando(true); setError('');
-    try { await borrarPieza(pieza.id); onEliminado(); } catch (e) { setError((e as Error).message); setGuardando(false); }
+    try { await borrarPieza(acc, pieza.id); onEliminado(); } catch (e) { setError((e as Error).message); setGuardando(false); }
   }
 
   const CAMPO = 'width: 100%; padding: 11px 14px; border: 1px solid rgba(34,31,38,.14); border-radius: 12px; background: #FFFFFF; font: inherit; color: #221F26; outline: none;';

@@ -5,7 +5,8 @@ import { HButton, sx, useCopiar } from '@/components/ui';
 import { nombreMes, resumenPiezas } from '@/lib/meses';
 import type { CalendarioComentario, CalendarioCompleto, CalendarioPieza } from '@/lib/types';
 import { Comentarios } from './comentarios';
-import { borrarPieza, EditorPieza, Lapiz, type Accion } from './edicion';
+import { VistaFeed } from './feed';
+import { AccesoCtx, borrarPieza, EditorPieza, Lapiz, useAcceso, type Accion, type Modo } from './edicion';
 
 // Presentación del calendario para el cliente, con la identidad de Lader:
 // portada oscura, piezas sobre crema, cada pieza con su visor y su copy.
@@ -20,15 +21,25 @@ const TIPOS: { tipo: CalendarioPieza['tipo']; titulo: string; singular: string; 
 
 export interface Lightbox { imagenes: string[]; i: number; titulo: string }
 
-export function Presentacion({ cal, editor = false }: { cal: CalendarioCompleto; editor?: boolean }) {
+export function Presentacion({ cal, modo = 'cliente', token = null }: { cal: CalendarioCompleto; modo?: Modo; token?: string | null }) {
+  const editor = modo !== 'cliente';
   const [lb, setLb] = useState<Lightbox | null>(null);
   const mes = nombreMes(cal.mes);
+  const publicaciones = cal.piezas.filter((p) => p.tipo !== 'historia' && (p.imagenes.length || p.video_url)).length;
   const secciones = TIPOS.map((t) => ({ ...t, piezas: cal.piezas.filter((p) => p.tipo === t.tipo) })).filter((s) => s.piezas.length);
 
   return (
+    <AccesoCtx.Provider value={{ calId: cal.id, token, modo }}>
     <div style={sx('background: #FFF6F2; color: #221F26; min-height: 100vh;')}>
       <Portada cal={cal} mes={mes} primera={secciones[0]?.tipo ?? 'carrusel'} />
-      <Navegacion mes={mes} anio={cal.anio} secciones={secciones.map((s) => [s.tipo, s.titulo])} />
+      <Navegacion mes={mes} anio={cal.anio} secciones={[...(publicaciones >= 2 ? [['feed', 'Feed'] as [string, string]] : []), ...secciones.map((s): [string, string] => [s.tipo, s.titulo])]} />
+
+      {publicaciones >= 2 && (
+        <section id="feed" className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
+          <EncabezadoSeccion titulo="Feed" dato={`${publicaciones} publicaciones`} />
+          <VistaFeed cal={cal} abrir={setLb} />
+        </section>
+      )}
 
       {secciones.map((s) => (
         <section key={s.tipo} id={s.tipo} className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
@@ -45,7 +56,14 @@ export function Presentacion({ cal, editor = false }: { cal: CalendarioCompleto;
 
       <Cierre />
       {lb && <VisorGrande lb={lb} setLb={setLb} />}
+      {modo === 'cm' && (
+        <div style={sx('position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 100px; background: #221F26; color: #FFF6F2; font-size: 12.5px; font-weight: 500; box-shadow: 0 16px 34px -14px rgba(20,16,26,.6); white-space: nowrap;')}>
+          <span style={sx('width: 8px; height: 8px; border-radius: 100px; background: #C9E265;')} />
+          Link de CM · podés editar y ves los comentarios internos
+        </div>
+      )}
     </div>
+    </AccesoCtx.Provider>
   );
 }
 
@@ -114,6 +132,7 @@ function EncabezadoSeccion({ titulo, dato }: { titulo: string; dato: string }) {
 
 function Pieza({ p: inicial, n, etiqueta, ratio, abrir, calId, comentarios, editor }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void; calId: string; comentarios: CalendarioComentario[]; editor: boolean }) {
   const vertical = ratio === '9 / 16';
+  const acc = useAcceso();
   const [p, setP] = useState(inicial);
   const [placa, setPlaca] = useState(0);
   const [editando, setEditando] = useState(false);
@@ -126,7 +145,7 @@ function Pieza({ p: inicial, n, etiqueta, ratio, abrir, calId, comentarios, edit
   async function eliminar() {
     if (!confirm(`¿Eliminar ${etiqueta.toLowerCase()} ${String(n).padStart(2, '0')} completo? También se borran sus comentarios. No se puede deshacer.`)) return;
     setError(''); setOcupado(true);
-    try { await borrarPieza(p.id); setEliminada(true); } catch (e) { setError((e as Error).message); setOcupado(false); }
+    try { await borrarPieza(acc, p.id); setEliminada(true); } catch (e) { setError((e as Error).message); setOcupado(false); }
   }
   const acciones: Accion[] = [
     { label: `Editar ${etiqueta.toLowerCase()}`, onClick: () => setEditando(true) },
@@ -147,7 +166,7 @@ function Pieza({ p: inicial, n, etiqueta, ratio, abrir, calId, comentarios, edit
           <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: p.titulo }]} iniciales={comentarios} placa={p.imagenes.length > 1 && !p.video_url ? actual + 1 : null} etiquetaPlaca={p.tipo === 'reel' ? 'Imagen' : 'Placa'} />
         </div>
       </div>
-      {editando && <EditorPieza pieza={p} nombre={etiqueta} nombrePlaca={nombrePlaca} carpeta={`calendarios/${calId}`} onCerrar={() => setEditando(false)}
+      {editando && <EditorPieza pieza={p} nombre={etiqueta} nombrePlaca={nombrePlaca} onCerrar={() => setEditando(false)}
         onGuardado={(nueva) => { setP(nueva); setPlaca(0); setEditando(false); }} onEliminado={() => setEliminada(true)} />}
     </article>
   );
@@ -231,6 +250,7 @@ function BotonFlecha({ dir, deshabilitado, onClick }: { dir: 'izq' | 'der'; desh
 
 /** Historias tipo Instagram: burbujas arriba, una historia grande y sus comentarios al lado. */
 function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void; editor: boolean; calId: string; comentarios: CalendarioComentario[]; marca: CalendarioCompleto['marca'] }) {
+  const acc = useAcceso();
   const [responder, setResponder] = useState({ id: '', n: 0 });
   const usuario = marca.nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9._]/g, '');
   const [piezas, setPiezas] = useState(() => iniciales.filter((p) => p.imagenes.length));
@@ -263,7 +283,7 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca
   async function eliminar() {
     if (!actual || !confirm(`¿Eliminar la historia ${num(h)} completa? También se borran sus comentarios. No se puede deshacer.`)) return;
     setError(''); setOcupado(true);
-    try { await borrarPieza(actual.id); quitar(actual.id); } catch (e) { setError((e as Error).message); }
+    try { await borrarPieza(acc, actual.id); quitar(actual.id); } catch (e) { setError((e as Error).message); }
     setOcupado(false);
   }
   const acciones: Accion[] = [
@@ -353,7 +373,7 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca
             ))}
           </div>
         </div>
-        {editando && <EditorPieza pieza={actual} nombre="Historia" nombrePlaca="pantalla" conCopy={false} carpeta={`calendarios/${calId}`} onCerrar={() => setEditando(false)}
+        {editando && <EditorPieza pieza={actual} nombre="Historia" nombrePlaca="pantalla" conCopy={false} onCerrar={() => setEditando(false)}
           onGuardado={(nueva) => { setPiezas(piezas.map((x) => (x.id === nueva.id ? nueva : x))); setK(0); setEditando(false); }}
           onEliminado={() => { setEditando(false); quitar(actual.id); }} />}
       </article>

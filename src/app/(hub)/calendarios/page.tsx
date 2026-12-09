@@ -8,6 +8,7 @@ import { MESES, nombreMes, resumenPiezas } from '@/lib/meses';
 import { createClient } from '@/lib/supabase/client';
 import type { CalendarioResumen, Marca } from '@/lib/types';
 import { guardar } from '../../admin/actions';
+import { linkCM } from '../../calendario/[id]/acciones';
 
 type Item = CalendarioResumen & { marca: Marca };
 
@@ -66,6 +67,11 @@ export default function Calendarios() {
 function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
   const { copiado, copiar } = useCopiar();
   const link = `/calendario/${c.id}`;
+  async function copiarCM() {
+    const r = await linkCM(c.id);
+    if (r.token) copiar(`${window.location.origin}${link}?cm=${r.token}`, `cm-${c.id}`);
+    else alert(r.error ?? 'No se pudo generar el link.');
+  }
   const [pendientes, setPendientes] = useState(c.calendario_comentarios?.filter((x) => !x.resuelto).length ?? 0);
   return (
     <div style={sx('position: relative; display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 22px; background: #1D1825; color: #FFF6F2;')}>
@@ -82,14 +88,15 @@ function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
       </span>
       <span style={sx('position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;')}>
         <HA href={link} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12.5px; font-weight: 500;" h="background: #C9E265; color: #221F26;">Ver ↗</HA>
-        <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : 'Copiar link'}</HButton>
+        <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} title="Para el cliente: solo puede ver y comentar" s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 14px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : editor ? 'Link cliente' : 'Copiar link'}</HButton>
+        {editor && <HButton onClick={copiarCM} title="Para la CM: puede editar todo y ve los comentarios internos" s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 14px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === `cm-${c.id}` ? '✓ Copiado' : 'Link CM'}</HButton>}
         {editor && <HLink href={`/admin/calendarios/${c.id}`} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="border-color: #C9E265; color: #C9E265;">Editar</HLink>}
       </span>
     </div>
   );
 }
 
-interface ComentarioVista { id: string; nombre: string; texto: string; placa: number | null; creado: string; calendario_piezas: { titulo: string; tipo: string } | null }
+interface ComentarioVista { id: string; rol: string; nombre: string; texto: string; placa: number | null; creado: string; calendario_piezas: { titulo: string; tipo: string } | null }
 const TIPO_LABEL: Record<string, string> = { carrusel: 'Carrusel', reel: 'Reel', historia: 'Historia', post: 'Posteo' };
 
 function hace(iso: string) {
@@ -119,7 +126,7 @@ function BurbujaComentarios({ calId, cantidad, onResuelto }: { calId: string; ca
     if (abierto) return setAbierto(false);
     setAbierto(true); setError('');
     const { data, error } = await createClient().from('calendario_comentarios')
-      .select('id, nombre, texto, placa, creado, calendario_piezas(titulo, tipo)')
+      .select('id, rol, nombre, texto, placa, creado, calendario_piezas(titulo, tipo)')
       .eq('calendario_id', calId).eq('resuelto', false).order('creado', { ascending: false });
     if (error) return setError(error.message);
     setLista((data ?? []) as unknown as ComentarioVista[]);
@@ -154,7 +161,7 @@ function BurbujaComentarios({ calId, cantidad, onResuelto }: { calId: string; ca
                 <div key={x.id} style={sx('display: flex; gap: 10px; padding: 11px 12px; border-radius: 14px; background: #FBF8FF; border: 1px solid rgba(91,16,232,.1);')}>
                   <span style={sx('flex: none; width: 28px; height: 28px; border-radius: 100px; display: grid; place-items: center; background: #5B10E8; color: #FFF6F2; font-size: 11.5px; font-weight: 600;')}>{x.nombre.trim()[0]?.toUpperCase()}</span>
                   <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;')}>
-                    <span style={sx('font-size: 11.5px; color: #A8A2AE;')}><strong style={sx('font-size: 12.5px; font-weight: 600; color: #221F26;')}>{x.nombre}</strong> · {hace(x.creado)}</span>
+                    <span style={sx('font-size: 11.5px; color: #A8A2AE;')}><strong style={sx('font-size: 12.5px; font-weight: 600; color: #221F26;')}>{x.nombre}</strong> · {hace(x.creado)}{x.rol === 'cm' ? ' · Interno' : ''}</span>
                     {pieza && <span style={sx('font-size: 11px; font-weight: 500; color: #5B10E8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;')}>{pieza}{x.placa ? ` · ${p?.tipo === 'historia' ? 'Pantalla' : 'Placa'} ${x.placa}` : ''}</span>}
                     <span style={sx('font-size: 13px; line-height: 1.5; color: #3B3640; white-space: pre-line; overflow-wrap: anywhere;')}>{x.texto}</span>
                   </span>

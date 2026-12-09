@@ -8,6 +8,7 @@ import type { Calendario, CalendarioComentario, CalendarioPieza } from '@/lib/ty
 import { borrar, guardar, ordenar } from '../../actions';
 import { Aviso, Boton, BTN_MINI, Grilla, Panel, Subir, SubirVarias } from '../../ui';
 import { Importador } from './importar';
+import { linkCM } from '../../../calendario/[id]/acciones';
 
 const TIPOS: [CalendarioPieza['tipo'], string][] = [['carrusel', 'Carrusel'], ['reel', 'Reel'], ['historia', 'Historias'], ['post', 'Posteo']];
 const RATIO: Record<string, string> = { carrusel: '4 / 5', post: '4 / 5', reel: '9 / 16', historia: '9 / 16' };
@@ -67,7 +68,8 @@ export function EditorCalendario({ cal, marca, piezas: iniciales, comentarios: c
           <p style={sx('margin: 6px 0 0; font-size: 13.5px; color: #6E6873;')}>{resumenPiezas(piezas) || 'Sin piezas todavía'}{pendientes > 0 && <strong style={sx('margin-left: 10px; color: #C8156F; font-weight: 600;')}>· {pendientes} {pendientes === 1 ? 'comentario sin resolver' : 'comentarios sin resolver'}</strong>}</p>
         </div>
         <span style={sx('display: flex; flex-wrap: wrap; gap: 8px;')}>
-          <HButton onClick={() => copiar(`${window.location.origin}${link}`, 'link')} s="padding: 11px 18px; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer;" h="border-color: #5B10E8; color: #5B10E8;">{copiado === 'link' ? '✓ Link copiado' : 'Copiar link para el cliente'}</HButton>
+          <HButton onClick={() => copiar(`${window.location.origin}${link}`, 'link')} s="padding: 11px 18px; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer;" h="border-color: #5B10E8; color: #5B10E8;">{copiado === 'link' ? '✓ Link copiado' : 'Copiar link cliente'}</HButton>
+          <HButton onClick={async () => { const r = await linkCM(cal.id); if (r.token) copiar(`${window.location.origin}${link}?cm=${r.token}`, 'cm'); else setMsg({ texto: r.error ?? 'No se pudo generar el link.', tipo: 'error' }); }} title="La CM puede editar todo y ve los comentarios internos" s="padding: 11px 18px; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer;" h="border-color: #5B10E8; color: #5B10E8;">{copiado === 'cm' ? '✓ Link copiado' : 'Copiar link CM'}</HButton>
           <a href={link} target="_blank" rel="noopener noreferrer" style={sx('padding: 11px 18px; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 13px; font-weight: 500;')}>Ver presentación ↗</a>
         </span>
       </div>
@@ -199,7 +201,7 @@ function ComentariosAdmin({ comentarios, cambiar }: { comentarios: CalendarioCom
       {comentarios.map((c) => (
         <div key={c.id} style={sx(`display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; opacity: ${c.resuelto ? '.55' : '1'};`)}>
           <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;')}>
-            <span style={sx('font-size: 12px; color: #A8A2AE;')}><strong style={sx('color: #221F26; font-weight: 600;')}>{c.nombre}</strong> · {new Date(c.creado).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{c.placa ? ` · Placa ${c.placa}` : ''}</span>
+            <span style={sx('font-size: 12px; color: #A8A2AE;')}><strong style={sx('color: #221F26; font-weight: 600;')}>{c.nombre}</strong> · {new Date(c.creado).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{c.placa ? ` · Placa ${c.placa}` : ''}{c.rol === 'cm' ? ' · Interno (CM)' : ''}</span>
             <span style={sx(`font-size: 13.5px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere;${c.resuelto ? ' text-decoration: line-through;' : ''}`)}>{c.texto}</span>
           </span>
           <HButton onClick={() => resolver(c)} s={BTN_MINI + ` width: auto; padding: 0 10px; font-size: 11.5px;${c.resuelto ? '' : ' color: #3E9B5C;'}`} h="border-color: #3E9B5C; color: #3E9B5C;">{c.resuelto ? 'Reabrir' : '✓ Resuelto'}</HButton>

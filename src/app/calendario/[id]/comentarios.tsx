@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { HButton, sx } from '@/components/ui';
 import type { CalendarioComentario } from '@/lib/types';
+import { resolverComentario } from './acciones';
 import { comentar } from './comentar';
+import { useAcceso } from './edicion';
 
 // Comentarios del cliente sobre una pieza (o sobre varias, con un selector, como en historias).
 
@@ -23,6 +25,8 @@ function cuando(iso: string) {
 export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPlaca = 'Placa', nombrePieza = 'pieza', abrirCon = 0 }: {
   calId: string; piezas: { id: string; etiqueta: string }[]; iniciales: CalendarioComentario[]; placa?: number | null; etiquetaPlaca?: string; nombrePieza?: string; abrirCon?: number;
 }) {
+  const acc = useAcceso();
+  const interno = acc.modo !== 'cliente';
   const ids = new Set(piezas.map((p) => p.id));
   const [lista, setLista] = useState(() => iniciales.filter((c) => ids.has(c.pieza_id)));
   const [abierto, setAbierto] = useState(false);
@@ -56,12 +60,18 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
     });
   }, [abrirCon]);
 
+  async function resolver(id: string, resuelto: boolean) {
+    setLista((l) => l.map((c) => (c.id === id ? { ...c, resuelto } : c)));
+    const r = await resolverComentario(acc, id, resuelto);
+    if (r.error) { setError(r.error); setLista((l) => l.map((c) => (c.id === id ? { ...c, resuelto: !resuelto } : c))); }
+  }
+
   async function enviar() {
     setError('');
     if (!nombre.trim()) return setError('Poné tu nombre.');
     if (!texto.trim()) return setError('Escribí el comentario.');
     setEnviando(true);
-    const r = await comentar({ calendarioId: calId, piezaId, placa: !varias && conPlaca ? placa : null, nombre, texto });
+    const r = await comentar({ calendarioId: calId, piezaId, placa: !varias && conPlaca ? placa : null, nombre, texto, token: acc.token });
     setEnviando(false);
     if (!r.comentario) return setError(r.error ?? 'No se pudo enviar.');
     guardarNombre(nombre.trim());
@@ -88,13 +98,20 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
               <span style={sx('display: flex; flex-direction: column; gap: 4px; min-width: 0;')}>
                 <span style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: #A8A2AE;')}>
                   <strong style={sx('font-size: 13px; font-weight: 600; color: #221F26;')}>{c.nombre}</strong>
-                  {cuando(c.creado)}
+                  <span suppressHydrationWarning>{cuando(c.creado)}</span>
                   {varias && <span style={sx('color: #6E6873;')}>· {etiqueta(c.pieza_id)}</span>}
                   {c.placa && <span style={sx('padding: 2px 8px; border-radius: 100px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.1); font-size: 11px; font-weight: 500; color: #6E6873;')}>{etiquetaPlaca} {c.placa}</span>}
+                  {c.rol === 'cm' && <span title="Solo lo ven la CM y el equipo" style={sx('padding: 2px 8px; border-radius: 100px; background: #221F26; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: #C9E265;')}>Interno</span>}
                   {c.resuelto && <span style={sx('font-size: 11px; font-weight: 600; color: #3E9B5C;')}>✓ Resuelto</span>}
                 </span>
                 <span style={sx(`font-size: 14px; line-height: 1.55; color: ${c.resuelto ? '#8A8490' : '#3B3640'}; white-space: pre-line; overflow-wrap: anywhere;`)}>{c.texto}</span>
               </span>
+              {interno && (
+                <button type="button" onClick={() => resolver(c.id, !c.resuelto)} title={c.resuelto ? 'Marcar como pendiente' : 'Marcar como resuelto'} aria-pressed={c.resuelto}
+                  style={sx(`flex: none; margin-left: auto; align-self: center; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 100px; cursor: pointer; transition: all .15s ease; border: 1.5px solid ${c.resuelto ? '#3E9B5C' : 'rgba(34,31,38,.18)'}; background: ${c.resuelto ? '#3E9B5C' : '#FFFFFF'}; color: ${c.resuelto ? '#FFFFFF' : '#B5AFBA'};`)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -107,7 +124,7 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
               {piezas.map((p) => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
             </select>
           )}
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={2000} autoFocus placeholder={varias ? '¿Qué cambiarías de esta historia?' : `¿Qué cambiarías de esta ${nombrePieza}?`} style={sx(CAMPO + ' resize: vertical; min-height: 84px; line-height: 1.5;')} />
+          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={2000} autoFocus placeholder={interno ? 'Comentario interno: el cliente no lo ve' : varias ? '¿Qué cambiarías de esta historia?' : `¿Qué cambiarías de esta ${nombrePieza}?`} style={sx(CAMPO + ' resize: vertical; min-height: 84px; line-height: 1.5;')} />
           <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 8px;')}>
             <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} placeholder="Tu nombre" style={sx(CAMPO + ' flex: 1 1 150px; width: auto;')} />
             {!varias && placa && (
