@@ -64,6 +64,7 @@ function Portada({ cal, mes }: { cal: CalendarioCompleto; mes: string }) {
   return (
     <header style={sx(`position: relative; overflow: hidden; min-height: 92vh; display: flex; flex-direction: column; padding: 34px 56px 56px; background: ${OSCURO}; color: #FFF6F2;`)} className="cal-sec">
       <div style={sx('position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; background-image: radial-gradient(42% 40% at 82% 18%, rgba(122,43,255,.38), rgba(122,43,255,0) 70%), radial-gradient(38% 36% at 12% 88%, rgba(229,30,155,.26), rgba(229,30,155,0) 70%), radial-gradient(30% 30% at 60% 100%, rgba(201,226,101,.12), rgba(201,226,101,0) 70%); animation: drift 34s ease-in-out infinite;')} />
+      <div style={sx('position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1068px; margin: 0 auto;')}>
       <div style={sx('position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;')}>
         <LogoLader alto={26} claro />
         <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .22em; color: rgba(255,246,242,.6);')}>CALENDARIO DE CONTENIDOS</span>
@@ -85,6 +86,7 @@ function Portada({ cal, mes }: { cal: CalendarioCompleto; mes: string }) {
           <span style={sx('font-size: 13px; font-weight: 500; color: #C9E265;')}>{resumenPiezas(cal.piezas)}</span>
           <a href="#feedback" style={sx('display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 13px; font-weight: 500;')}>Ver el calendario ↓</a>
         </div>
+      </div>
       </div>
     </header>
   );
