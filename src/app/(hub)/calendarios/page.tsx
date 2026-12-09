@@ -73,16 +73,21 @@ function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
         <span style={sx(`flex: none; width: 34px; height: 34px; border-radius: 100px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #221F26; background: #FFFFFF ${c.marca.logo_url ? `center / 76% no-repeat url("${c.marca.logo_url}")` : ''};`)}>{c.marca.logo_url ? '' : c.marca.nombre.slice(0, 1)}</span>
         <span style={sx('flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;')}>{c.marca.nombre}</span>
         {!c.publicado && <span style={sx('padding: 3px 9px; border-radius: 100px; background: rgba(255,246,242,.12); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; color: rgba(255,246,242,.7);')}>OCULTO</span>}
+        {editor && pendientes > 0 && (
+          <HLink href={`/admin/calendarios/${c.id}`} title={`${pendientes} ${pendientes === 1 ? 'comentario sin resolver' : 'comentarios sin resolver'}`} s="flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 9px; border-radius: 100px 100px 100px 6px; background: #E51E9B; color: #FFFFFF; font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 18px -8px rgba(229,30,155,.8);" h="background: #FF3FAE; color: #FFFFFF;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+            {pendientes}
+          </HLink>
+        )}
       </span>
       <span style={sx('position: relative; display: flex; flex-direction: column; gap: 4px;')}>
         <span style={sx('font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: -.035em; background: linear-gradient(100deg, #A27BFF, #E51E9B); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em;')}>{nombreMes(c.mes)}</span>
         <span style={sx('font-size: 12.5px; color: #C9E265;')}>{resumenPiezas(c.calendario_piezas) || 'Sin piezas todavía'}</span>
-        {editor && pendientes > 0 && <span style={sx('font-size: 12px; font-weight: 500; color: #FF9ACF;')}>💬 {pendientes} {pendientes === 1 ? 'comentario nuevo' : 'comentarios nuevos'}</span>}
       </span>
-      <span style={sx('position: relative; display: flex; flex-wrap: wrap; gap: 8px;')}>
-        <HA href={link} s="padding: 9px 15px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12.5px; font-weight: 500;" h="background: #C9E265; color: #221F26;">Ver ↗</HA>
-        <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="padding: 9px 15px; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : 'Copiar link'}</HButton>
-        {editor && <HLink href={`/admin/calendarios/${c.id}`} s="padding: 9px 15px; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="border-color: #C9E265; color: #C9E265;">Editar</HLink>}
+      <span style={sx('position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;')}>
+        <HA href={link} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12.5px; font-weight: 500;" h="background: #C9E265; color: #221F26;">Ver ↗</HA>
+        <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : 'Copiar link'}</HButton>
+        {editor && <HLink href={`/admin/calendarios/${c.id}`} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="border-color: #C9E265; color: #C9E265;">Editar</HLink>}
       </span>
     </div>
   );
