@@ -55,7 +55,7 @@ button { color: #221F26; }
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) {
-  .cal-pieza { grid-template-columns: 1fr !important; gap: 22px !important; }
+  .cal-fila { padding-left: 18px !important; padding-right: 18px !important; scroll-padding-inline: 18px !important; gap: 14px !important; }
   .cal-sec { padding-left: 18px !important; padding-right: 18px !important; }
   .cal-nav-links { display: none !important; }
 }
@@ -64,6 +64,4 @@ button { color: #221F26; }
 @media (max-width: 900px) {
   .v-dos { grid-template-columns: minmax(0, 1fr) !important; gap: 36px !important; }
   .v-dos > * { order: 0 !important; justify-self: stretch !important; }
-  .v-visor { grid-template-columns: minmax(0, 1fr) !important; }
-  .v-visor > aside { position: static !important; max-height: none !important; display: flex; gap: 8px; overflow-x: auto; }
 }

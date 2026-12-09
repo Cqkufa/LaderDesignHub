@@ -29,14 +29,16 @@ export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
       <Navegacion mes={mes} anio={cal.anio} secciones={secciones.map((s) => [s.tipo, s.titulo])} />
 
       {secciones.map((s) => (
-        <section key={s.tipo} id={s.tipo} className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
-          <EncabezadoSeccion titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`} />
+        <section key={s.tipo} id={s.tipo} style={sx('padding-top: 88px; scroll-margin-top: 70px;')}>
           {s.tipo === 'historia' ? (
-            <Historias piezas={s.piezas} abrir={setLb} />
-          ) : (
-            <div style={sx('display: flex; flex-direction: column; gap: 28px;')}>
-              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} />)}
+            <div className="cal-sec" style={sx('padding: 0 56px; max-width: 1180px; margin: 0 auto;')}>
+              <EncabezadoSeccion titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`} />
+              <Historias piezas={s.piezas} abrir={setLb} />
             </div>
+          ) : (
+            <Fila titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`}>
+              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} />)}
+            </Fila>
           )}
         </section>
       ))}
@@ -101,41 +103,81 @@ function Navegacion({ mes, anio, secciones }: { mes: string; anio: number; secci
   );
 }
 
-function EncabezadoSeccion({ titulo, dato }: { titulo: string; dato: string }) {
+function EncabezadoSeccion({ titulo, dato, children }: { titulo: string; dato: string; children?: ReactNode }) {
   return (
-    <div style={sx('display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid rgba(34,31,38,.1);')}>
+    <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid rgba(34,31,38,.1);')}>
       <h2 style={sx('margin: 0; font-size: clamp(32px, 4.4vw, 52px); font-weight: 600; letter-spacing: -.035em;')}>{titulo}</h2>
-      <span style={sx('font-size: 11.5px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;')}>{dato.toUpperCase()}</span>
+      <span style={sx('display: flex; align-items: center; gap: 16px;')}>
+        <span style={sx('font-size: 11.5px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;')}>{dato.toUpperCase()}</span>
+        {children}
+      </span>
     </div>
+  );
+}
+
+/** Las piezas de una sección, una al lado de la otra, en una fila que se desliza. */
+function Fila({ titulo, dato, children }: { titulo: string; dato: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [borde, setBorde] = useState({ ini: true, fin: false });
+  const medir = useCallback(() => {
+    const el = ref.current;
+    if (el) setBorde({ ini: el.scrollLeft < 8, fin: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  }, []);
+  useEffect(() => { medir(); window.addEventListener('resize', medir); return () => window.removeEventListener('resize', medir); }, [medir]);
+  const mover = (d: number) => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.min(el.clientWidth * 0.8, 900), behavior: 'smooth' }); };
+  const desliza = !(borde.ini && borde.fin);
+  return (
+    <>
+      <div className="cal-sec" style={sx('padding: 0 56px; max-width: 1180px; margin: 0 auto;')}>
+        <EncabezadoSeccion titulo={titulo} dato={dato}>
+          {desliza && (
+            <span style={sx('display: flex; gap: 8px;')}>
+              <BotonFlecha dir="izq" deshabilitado={borde.ini} onClick={() => mover(-1)} />
+              <BotonFlecha dir="der" deshabilitado={borde.fin} onClick={() => mover(1)} />
+            </span>
+          )}
+        </EncabezadoSeccion>
+      </div>
+      <div ref={ref} onScroll={medir} className="sin-barra cal-fila" style={sx('display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(56px, calc((100vw - 1068px) / 2)); padding: 4px max(56px, calc((100vw - 1068px) / 2)) 40px; align-items: flex-start;')}>
+        {children}
+      </div>
+    </>
   );
 }
 
 function Pieza({ p, n, etiqueta, ratio, abrir }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void }) {
   const vertical = ratio === '9 / 16';
   return (
-    <article className="cal-pieza" style={sx(`display: grid; grid-template-columns: ${vertical ? 'minmax(0, 340px)' : 'minmax(0, 460px)'} minmax(0, 1fr); gap: 44px; align-items: start; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
+    <article className="cal-pieza" style={sx(`flex: none; width: ${vertical ? 'min(300px, 78vw)' : 'min(400px, 84vw)'}; scroll-snap-align: start; display: flex; flex-direction: column; gap: 18px; padding: 18px 18px 22px; border-radius: 26px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
       <Visor p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} />
-      <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 8px 4px; min-width: 0;')}>
-        <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
-        {p.titulo && <h3 style={sx('margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance;')}>{p.titulo}</h3>}
-        <Copy texto={p.copy} />
+      <div style={sx('display: flex; flex-direction: column; gap: 10px; padding: 0 4px; min-width: 0;')}>
+        <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
+        {p.titulo && <h3 style={sx('margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-wrap: balance;')}>{p.titulo}</h3>}
+        <Copy texto={p.copy} compacto />
       </div>
     </article>
   );
 }
 
-export function Copy({ texto }: { texto: string }) {
+export function Copy({ texto, compacto }: { texto: string; compacto?: boolean }) {
   const { copiado, copiar } = useCopiar();
+  const [abierto, setAbierto] = useState(false);
   if (!texto.trim()) {
-    return <p style={sx('margin: 6px 0 0; padding: 16px 18px; border-radius: 14px; border: 1px dashed rgba(34,31,38,.18); font-size: 13.5px; color: #A8A2AE;')}>El copy de esta pieza se suma en breve.</p>;
+    return <p style={sx('margin: 6px 0 0; padding: 14px 16px; border-radius: 14px; border: 1px dashed rgba(34,31,38,.18); font-size: 13px; color: #A8A2AE;')}>El copy de esta pieza se suma en breve.</p>;
   }
+  const recortar = compacto && !abierto;
   return (
-    <div style={sx('display: flex; flex-direction: column; gap: 14px; margin-top: 4px;')}>
+    <div style={sx(`display: flex; flex-direction: column; gap: ${compacto ? 10 : 14}px; margin-top: 4px;`)}>
       <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #A8A2AE;')}>COPY</span>
-      <p style={sx('margin: 0; font-size: 15px; line-height: 1.7; color: #3B3640; white-space: pre-line;')}>
+      <p style={sx(`margin: 0; font-size: ${compacto ? 14 : 15}px; line-height: 1.65; color: #3B3640; white-space: pre-line;${recortar ? ' display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;' : ''}`)}>
         {texto.split(/(#[\p{L}\p{N}_]+)/u).map((parte, i) => (parte.startsWith('#') ? <span key={i} style={sx('color: #5B10E8; font-weight: 500;')}>{parte}</span> : parte))}
       </p>
-      <HButton onClick={() => copiar(texto, 'c')} s="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: transparent; font-size: 12px; font-weight: 500; color: #221F26; cursor: pointer;" h="border-color: #5B10E8; color: #5B10E8;">{copiado === 'c' ? '✓ Copy copiado' : 'Copiar copy'}</HButton>
+      <span style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 8px;')}>
+        {compacto && (
+          <HButton onClick={() => setAbierto(!abierto)} s="padding: 9px 16px; border: 0; border-radius: 100px; background: #F3ECE8; font-size: 12px; font-weight: 500; color: #221F26; cursor: pointer;" h="background: #EAE0FF; color: #5B10E8;">{abierto ? 'Ver menos' : 'Ver copy completo'}</HButton>
+        )}
+        <HButton onClick={() => copiar(texto, 'c')} s="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: transparent; font-size: 12px; font-weight: 500; color: #221F26; cursor: pointer;" h="border-color: #5B10E8; color: #5B10E8;">{copiado === 'c' ? '✓ Copy copiado' : 'Copiar copy'}</HButton>
+      </span>
     </div>
   );
 }
