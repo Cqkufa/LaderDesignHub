@@ -1,10 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useHub } from '@/components/hub';
 import { Chips, Encabezado, HA, HButton, HLink, sx, useCopiar } from '@/components/ui';
 import { MESES, nombreMes, resumenPiezas } from '@/lib/meses';
+import { createClient } from '@/lib/supabase/client';
 import type { CalendarioResumen, Marca } from '@/lib/types';
 import { guardar } from '../../admin/actions';
 
@@ -65,20 +66,15 @@ export default function Calendarios() {
 function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
   const { copiado, copiar } = useCopiar();
   const link = `/calendario/${c.id}`;
-  const pendientes = c.calendario_comentarios?.filter((x) => !x.resuelto).length ?? 0;
+  const [pendientes, setPendientes] = useState(c.calendario_comentarios?.filter((x) => !x.resuelto).length ?? 0);
   return (
-    <div style={sx('position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 22px; background: #1D1825; color: #FFF6F2;')}>
-      <span style={sx('position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(60% 60% at 100% 0%, rgba(122,43,255,.4), rgba(122,43,255,0) 70%);')} />
+    <div style={sx('position: relative; display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 22px; background: #1D1825; color: #FFF6F2;')}>
+      <span style={sx('position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: radial-gradient(60% 60% at 100% 0%, rgba(122,43,255,.4), rgba(122,43,255,0) 70%);')} />
       <span style={sx('position: relative; display: flex; align-items: center; gap: 10px;')}>
         <span style={sx(`flex: none; width: 34px; height: 34px; border-radius: 100px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #221F26; background: #FFFFFF ${c.marca.logo_url ? `center / 76% no-repeat url("${c.marca.logo_url}")` : ''};`)}>{c.marca.logo_url ? '' : c.marca.nombre.slice(0, 1)}</span>
         <span style={sx('flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;')}>{c.marca.nombre}</span>
         {!c.publicado && <span style={sx('padding: 3px 9px; border-radius: 100px; background: rgba(255,246,242,.12); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; color: rgba(255,246,242,.7);')}>OCULTO</span>}
-        {editor && pendientes > 0 && (
-          <HLink href={`/admin/calendarios/${c.id}`} title={`${pendientes} ${pendientes === 1 ? 'comentario sin resolver' : 'comentarios sin resolver'}`} s="flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 9px; border-radius: 100px 100px 100px 6px; background: #E51E9B; color: #FFFFFF; font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 18px -8px rgba(229,30,155,.8);" h="background: #FF3FAE; color: #FFFFFF;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
-            {pendientes}
-          </HLink>
-        )}
+        {editor && pendientes > 0 && <BurbujaComentarios calId={c.id} cantidad={pendientes} onResuelto={() => setPendientes((n) => n - 1)} />}
       </span>
       <span style={sx('position: relative; display: flex; flex-direction: column; gap: 4px;')}>
         <span style={sx('font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: -.035em; background: linear-gradient(100deg, #A27BFF, #E51E9B); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em;')}>{nombreMes(c.mes)}</span>
@@ -89,6 +85,86 @@ function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
         <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : 'Copiar link'}</HButton>
         {editor && <HLink href={`/admin/calendarios/${c.id}`} s="display: inline-flex; align-items: center; justify-content: center; height: 38px; box-sizing: border-box; padding: 0 16px; line-height: 1; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="border-color: #C9E265; color: #C9E265;">Editar</HLink>}
       </span>
+    </div>
+  );
+}
+
+interface ComentarioVista { id: string; nombre: string; texto: string; placa: number | null; creado: string; calendario_piezas: { titulo: string; tipo: string } | null }
+const TIPO_LABEL: Record<string, string> = { carrusel: 'Carrusel', reel: 'Reel', historia: 'Historia', post: 'Posteo' };
+
+function hace(iso: string) {
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 60) return `hace ${Math.max(1, min)} min`;
+  if (min < 60 * 24) return `hace ${Math.round(min / 60)} h`;
+  return new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+}
+
+/** Burbuja con los comentarios sin resolver: al tocarla muestra una vista previa y se pueden marcar como resueltos. */
+function BurbujaComentarios({ calId, cantidad, onResuelto }: { calId: string; cantidad: number; onResuelto: () => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const [lista, setLista] = useState<ComentarioVista[] | null>(null);
+  const [error, setError] = useState('');
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    document.addEventListener('mousedown', fuera);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc); };
+  }, [abierto]);
+
+  async function abrir() {
+    if (abierto) return setAbierto(false);
+    setAbierto(true); setError('');
+    const { data, error } = await createClient().from('calendario_comentarios')
+      .select('id, nombre, texto, placa, creado, calendario_piezas(titulo, tipo)')
+      .eq('calendario_id', calId).eq('resuelto', false).order('creado', { ascending: false });
+    if (error) return setError(error.message);
+    setLista((data ?? []) as unknown as ComentarioVista[]);
+  }
+  async function resolver(id: string) {
+    const r = await guardar('calendario_comentarios', { resuelto: true }, id);
+    if (r.error) return setError(r.error);
+    setLista((l) => l?.filter((x) => x.id !== id) ?? null);
+    onResuelto();
+  }
+
+  return (
+    <div ref={ref} style={sx('position: relative; flex: none; z-index: 20;')}>
+      <HButton onClick={abrir} title={`${cantidad} ${cantidad === 1 ? 'comentario sin resolver' : 'comentarios sin resolver'}`} s={`display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 9px; border: 0; border-radius: 100px 100px 100px 6px; background: ${abierto ? '#FF3FAE' : '#E51E9B'}; color: #FFFFFF; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(229,30,155,.8);`} h="background: #FF3FAE;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+        {cantidad}
+      </HButton>
+      {abierto && (
+        <div style={sx('position: absolute; top: calc(100% + 10px); right: -8px; width: min(360px, calc(100vw - 32px)); max-height: 420px; display: flex; flex-direction: column; border-radius: 18px; background: #FFFFFF; color: #221F26; border: 1px solid rgba(34,31,38,.1); box-shadow: 0 30px 60px -20px rgba(20,16,26,.55); animation: pop .15s ease; overflow: hidden;')}>
+          <div style={sx('display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 10px;')}>
+            <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;')}>SIN RESOLVER · {cantidad}</span>
+            <HLink href={`/calendario/${calId}`} s="font-size: 12px; font-weight: 500; color: #5B10E8;" h="color: #E51E9B;">Ver en el calendario →</HLink>
+          </div>
+          <div style={sx('display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; overflow-y: auto;')}>
+            {!lista && !error && <span style={sx('padding: 18px 4px; font-size: 13px; color: #A8A2AE;')}>Cargando…</span>}
+            {error && <span style={sx('padding: 8px 4px; font-size: 13px; color: #C8156F;')}>{error}</span>}
+            {lista?.length === 0 && <span style={sx('padding: 18px 4px; font-size: 13px; color: #A8A2AE;')}>No quedan comentarios sin resolver.</span>}
+            {lista?.map((x) => {
+              const p = x.calendario_piezas;
+              const pieza = p ? `${TIPO_LABEL[p.tipo] ?? p.tipo}${p.titulo ? ` · ${p.titulo}` : ''}` : '';
+              return (
+                <div key={x.id} style={sx('display: flex; gap: 10px; padding: 11px 12px; border-radius: 14px; background: #FBF8FF; border: 1px solid rgba(91,16,232,.1);')}>
+                  <span style={sx('flex: none; width: 28px; height: 28px; border-radius: 100px; display: grid; place-items: center; background: #5B10E8; color: #FFF6F2; font-size: 11.5px; font-weight: 600;')}>{x.nombre.trim()[0]?.toUpperCase()}</span>
+                  <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;')}>
+                    <span style={sx('font-size: 11.5px; color: #A8A2AE;')}><strong style={sx('font-size: 12.5px; font-weight: 600; color: #221F26;')}>{x.nombre}</strong> · {hace(x.creado)}</span>
+                    {pieza && <span style={sx('font-size: 11px; font-weight: 500; color: #5B10E8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;')}>{pieza}{x.placa ? ` · ${p?.tipo === 'historia' ? 'Pantalla' : 'Placa'} ${x.placa}` : ''}</span>}
+                    <span style={sx('font-size: 13px; line-height: 1.5; color: #3B3640; white-space: pre-line; overflow-wrap: anywhere;')}>{x.texto}</span>
+                  </span>
+                  <HButton onClick={() => resolver(x.id)} title="Marcar como resuelto" s="flex: none; align-self: flex-start; height: 28px; padding: 0 10px; border: 1px solid rgba(34,31,38,.12); border-radius: 100px; background: #FFFFFF; color: #3E9B5C; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;" h="border-color: #3E9B5C; background: #EEF6F0;">✓</HButton>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
