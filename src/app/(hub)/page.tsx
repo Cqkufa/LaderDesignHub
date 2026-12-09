@@ -10,6 +10,7 @@ export default function Inicio() {
   const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
   const secciones = [
     { label: 'Clientes', sub: `${n(d.marcas.length, 'cliente', 'clientes')} con sus recursos`, icon: '◐', href: '/clientes' },
+    { label: 'Calendarios', sub: `${n(d.marcas.flatMap((m) => m.calendarios ?? []).filter((c) => c.publicado).length, 'calendario', 'calendarios')} de contenido por mes`, icon: '▦', href: '/calendarios' },
     { label: 'Recursos', sub: `${d.recursos.length} herramientas y bancos de recursos`, icon: '▤', href: '/recursos' },
     { label: 'Prompts IA', sub: `${n(d.prompts.length, 'prompt probado', 'prompts probados')}`, icon: '✦', href: '/prompts' },
     ...(OCULTAR_TUTORIALES ? [] : [{ label: 'Tutoriales', sub: `${n(d.tutoriales.length, 'tutorial corto', 'tutoriales cortos')}`, icon: '▶', href: '/tutoriales' }]),
