@@ -7,6 +7,7 @@ import { MESES, nombreMes, resumenPiezas } from '@/lib/meses';
 import type { Calendario, CalendarioComentario, CalendarioPieza } from '@/lib/types';
 import { borrar, guardar, ordenar } from '../../actions';
 import { Aviso, Boton, BTN_MINI, Grilla, Panel, Subir, SubirVarias } from '../../ui';
+import { Importador } from './importar';
 
 const TIPOS: [CalendarioPieza['tipo'], string][] = [['carrusel', 'Carrusel'], ['reel', 'Reel'], ['historia', 'Historias'], ['post', 'Posteo']];
 const RATIO: Record<string, string> = { carrusel: '4 / 5', post: '4 / 5', reel: '9 / 16', historia: '9 / 16' };
@@ -61,7 +62,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales, comentarios: c
     <>
       <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;')}>
         <div>
-          <HLink href="/admin/calendarios" s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← Calendarios · {marca.nombre}</HLink>
+          <HLink href="/calendarios" s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← Calendarios · {marca.nombre}</HLink>
           <h1 style={sx('margin: 8px 0 0; font-size: 36px; font-weight: 600; letter-spacing: -.03em;')}>{nombreMes(d.mes)} {d.anio}</h1>
           <p style={sx('margin: 6px 0 0; font-size: 13.5px; color: #6E6873;')}>{resumenPiezas(piezas) || 'Sin piezas todavía'}{pendientes > 0 && <strong style={sx('margin-left: 10px; color: #C8156F; font-weight: 600;')}>· {pendientes} {pendientes === 1 ? 'comentario sin resolver' : 'comentarios sin resolver'}</strong>}</p>
         </div>
@@ -92,6 +93,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales, comentarios: c
       </Panel>
 
       <Panel titulo="PIEZAS DEL MES" ayuda="En la presentación se agrupan por tipo (carruseles, posteos, reels, historias), en este orden.">
+        <Importador calId={cal.id} orden={piezas.length} onCreadas={(nuevas) => { setPiezas((xs) => [...xs, ...nuevas]); setMsg({ texto: `✓ Se crearon ${nuevas.length} piezas`, tipo: 'ok' }); router.refresh(); }} />
         <div style={sx('display: flex; flex-direction: column; gap: 10px;')}>
           {piezas.map((p, i) => (
             <PiezaEditor key={p.id} p={p} calId={cal.id} abierta={abierta === p.id} abrir={() => setAbierta(abierta === p.id ? null : p.id)}
@@ -103,7 +105,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales, comentarios: c
           ))}
           {piezas.length === 0 && <p style={sx('margin: 0; font-size: 13px; color: #A8A2AE;')}>Todavía no hay piezas.</p>}
           <div style={sx('display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;')}>
-            {TIPOS.map(([t, label]) => <Boton key={t} secundario onClick={() => agregar(t)}>+ {label}</Boton>)}
+            {TIPOS.map(([t, label]) => <Boton key={t} secundario onClick={() => agregar(t)}>+ {label} a mano</Boton>)}
           </div>
         </div>
       </Panel>

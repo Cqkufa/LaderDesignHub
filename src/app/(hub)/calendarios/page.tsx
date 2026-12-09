@@ -1,0 +1,133 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useHub } from '@/components/hub';
+import { Chips, Encabezado, HA, HButton, HLink, sx, useCopiar } from '@/components/ui';
+import { MESES, nombreMes, resumenPiezas } from '@/lib/meses';
+import type { CalendarioResumen, Marca } from '@/lib/types';
+import { guardar } from '../../admin/actions';
+
+type Item = CalendarioResumen & { marca: Marca };
+
+/** Todos los calendarios de contenido, agrupados por mes, con el alta de uno nuevo para el equipo. */
+export default function Calendarios() {
+  const { marcas, perfil } = useHub();
+  const editor = !!perfil && perfil.rol !== 'lector';
+  const [cliente, setCliente] = useState('Todos');
+  const [creando, setCreando] = useState(false);
+
+  const todos: Item[] = marcas
+    .flatMap((m) => (m.calendarios ?? []).map((c) => ({ ...c, marca: m })))
+    .filter((c) => editor || c.publicado)
+    .sort((a, b) => b.anio - a.anio || b.mes - a.mes || a.marca.nombre.localeCompare(b.marca.nombre));
+  const conCal = [...new Set(todos.map((c) => c.marca.nombre))];
+  const lista = todos.filter((c) => cliente === 'Todos' || c.marca.nombre === cliente);
+  const meses = [...new Set(lista.map((c) => `${c.anio}-${c.mes}`))];
+
+  return (
+    <section className="sec sec-top" style={sx('padding: 72px 56px 80px; max-width: 1240px;')}>
+      <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;')}>
+        <div><Encabezado titulo="Calendarios" bajada="Las presentaciones mensuales de contenido de cada cliente, listas para mandar por link." ancho={52} /></div>
+        {editor && !creando && (
+          <HButton onClick={() => setCreando(true)} s="padding: 13px 22px; border: 0; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 13.5px; font-weight: 500; cursor: pointer;" h="background: #E51E9B;">+ Nuevo calendario</HButton>
+        )}
+      </div>
+
+      {editor && creando && <NuevoCalendario marcas={marcas} cerrar={() => setCreando(false)} />}
+
+      {conCal.length > 1 && (
+        <div style={sx('display: flex; flex-wrap: wrap; gap: 7px; margin-top: 34px; padding-bottom: 24px; border-bottom: 1px solid rgba(34,31,38,.1);')}>
+          <Chips list={['Todos', ...conCal]} active={cliente} set={setCliente} />
+        </div>
+      )}
+
+      {meses.map((k) => {
+        const [anio, mes] = k.split('-').map(Number);
+        const delMes = lista.filter((c) => c.anio === anio && c.mes === mes);
+        return (
+          <div key={k} style={sx('margin-top: 40px;')}>
+            <p style={sx('margin: 0 0 16px; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; color: #A8A2AE;')}>{nombreMes(mes).toUpperCase()} {anio}</p>
+            <div style={sx('display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;')}>
+              {delMes.map((c) => <Tarjeta key={c.id} c={c} editor={editor} />)}
+            </div>
+          </div>
+        );
+      })}
+
+      {lista.length === 0 && (
+        <p style={sx('margin: 40px 0 0; font-size: 14px; color: #A8A2AE;')}>{editor ? 'Todavía no hay calendarios. Creá el primero con “Nuevo calendario”.' : 'Todavía no hay calendarios publicados.'}</p>
+      )}
+    </section>
+  );
+}
+
+function Tarjeta({ c, editor }: { c: Item; editor: boolean }) {
+  const { copiado, copiar } = useCopiar();
+  const link = `/calendario/${c.id}`;
+  const pendientes = c.calendario_comentarios?.filter((x) => !x.resuelto).length ?? 0;
+  return (
+    <div style={sx('position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 22px; background: #1D1825; color: #FFF6F2;')}>
+      <span style={sx('position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(60% 60% at 100% 0%, rgba(122,43,255,.4), rgba(122,43,255,0) 70%);')} />
+      <span style={sx('position: relative; display: flex; align-items: center; gap: 10px;')}>
+        <span style={sx(`flex: none; width: 34px; height: 34px; border-radius: 100px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #221F26; background: #FFFFFF ${c.marca.logo_url ? `center / 76% no-repeat url("${c.marca.logo_url}")` : ''};`)}>{c.marca.logo_url ? '' : c.marca.nombre.slice(0, 1)}</span>
+        <span style={sx('flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;')}>{c.marca.nombre}</span>
+        {!c.publicado && <span style={sx('padding: 3px 9px; border-radius: 100px; background: rgba(255,246,242,.12); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; color: rgba(255,246,242,.7);')}>OCULTO</span>}
+      </span>
+      <span style={sx('position: relative; display: flex; flex-direction: column; gap: 4px;')}>
+        <span style={sx('font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: -.035em; background: linear-gradient(100deg, #A27BFF, #E51E9B); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em;')}>{nombreMes(c.mes)}</span>
+        <span style={sx('font-size: 12.5px; color: #C9E265;')}>{resumenPiezas(c.calendario_piezas) || 'Sin piezas todavía'}</span>
+        {editor && pendientes > 0 && <span style={sx('font-size: 12px; font-weight: 500; color: #FF9ACF;')}>💬 {pendientes} {pendientes === 1 ? 'comentario nuevo' : 'comentarios nuevos'}</span>}
+      </span>
+      <span style={sx('position: relative; display: flex; flex-wrap: wrap; gap: 8px;')}>
+        <HA href={link} s="padding: 9px 15px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12.5px; font-weight: 500;" h="background: #C9E265; color: #221F26;">Ver ↗</HA>
+        <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="padding: 9px 15px; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Copiado' : 'Copiar link'}</HButton>
+        {editor && <HLink href={`/admin/calendarios/${c.id}`} s="padding: 9px 15px; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="border-color: #C9E265; color: #C9E265;">Editar</HLink>}
+      </span>
+    </div>
+  );
+}
+
+function NuevoCalendario({ marcas, cerrar }: { marcas: Marca[]; cerrar: () => void }) {
+  const router = useRouter();
+  const hoy = new Date();
+  const proximo = hoy.getMonth() + 2 > 12 ? 1 : hoy.getMonth() + 2;
+  const [cliente, setCliente] = useState(marcas[0]?.id ?? '');
+  const [mes, setMes] = useState(proximo);
+  const [anio, setAnio] = useState(proximo === 1 ? hoy.getFullYear() + 1 : hoy.getFullYear());
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState('');
+  const CAMPO = 'width: 100%; padding: 11px 14px; border: 1px solid rgba(34,31,38,.14); border-radius: 12px; background: #FFFFFF; font: inherit; font-size: 14px; color: #221F26;';
+  const ETIQ = 'display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #A8A2AE;';
+
+  async function crear() {
+    if (!cliente) return setError('Elegí un cliente.');
+    const existe = marcas.find((m) => m.id === cliente)?.calendarios?.find((c) => c.mes === mes && c.anio === anio);
+    if (existe) return router.push(`/admin/calendarios/${existe.id}`);
+    setCargando(true); setError('');
+    const r = await guardar('calendarios', { marca_id: cliente, mes, anio, titulo: 'Calendario de contenidos' });
+    if (!r.id) { setCargando(false); return setError(r.error ?? 'No se pudo crear.'); }
+    router.push(`/admin/calendarios/${r.id}`);
+  }
+
+  return (
+    <div style={sx('margin-top: 30px; padding: 24px; border-radius: 22px; background: #FFFFFF; border: 1px solid rgba(91,16,232,.2); box-shadow: 0 24px 50px -36px rgba(34,31,38,.5); animation: up .2s ease;')}>
+      <p style={sx('margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -.02em;')}>Nuevo calendario</p>
+      <p style={sx('margin: 0 0 18px; font-size: 13px; color: #6E6873;')}>Después lo armás arrastrando las carpetas de los diseños, o pieza por pieza.</p>
+      <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;')}>
+        <label style={sx(ETIQ + ' flex: 1 1 240px;')}>CLIENTE
+          <select value={cliente} onChange={(e) => setCliente(e.target.value)} style={sx(CAMPO)}>{marcas.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>
+        </label>
+        <label style={sx(ETIQ + ' flex: 0 1 170px;')}>MES
+          <select value={mes} onChange={(e) => setMes(Number(e.target.value))} style={sx(CAMPO)}>{MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>
+        </label>
+        <label style={sx(ETIQ + ' flex: 0 1 120px;')}>AÑO
+          <select value={anio} onChange={(e) => setAnio(Number(e.target.value))} style={sx(CAMPO)}>{[hoy.getFullYear() - 1, hoy.getFullYear(), hoy.getFullYear() + 1].map((a) => <option key={a} value={a}>{a}</option>)}</select>
+        </label>
+        <HButton onClick={cargando ? undefined : crear} s={`padding: 12px 22px; border: 0; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 13.5px; font-weight: 500; cursor: pointer; opacity: ${cargando ? '.6' : '1'};`} h="background: #E51E9B;">{cargando ? 'Creando…' : 'Crear y cargar piezas →'}</HButton>
+        <button type="button" onClick={cerrar} style={sx('padding: 12px 8px; border: 0; background: transparent; font-size: 13px; color: #6E6873; cursor: pointer;')}>Cancelar</button>
+      </div>
+      {error && <p style={sx('margin: 12px 0 0; font-size: 13px; font-weight: 500; color: #C8156F;')}>{error}</p>}
+    </div>
+  );
+}

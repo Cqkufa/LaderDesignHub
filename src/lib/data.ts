@@ -28,7 +28,7 @@ export async function getHubData(): Promise<HubData> {
   // El hub es público: se lee del lado del servidor, sin depender de quién mira.
   const supabase = clienteServicio() ?? (await createClient());
   const [marcas, recursos, prompts, tutoriales, workflows] = await Promise.all([
-    supabase.from('marcas').select('*, marca_links(*), marca_ia(*), marca_referencias(*), marca_piezas(*), calendarios(id, anio, mes, publicado, calendario_piezas(tipo))').order('orden').order('nombre'),
+    supabase.from('marcas').select('*, marca_links(*), marca_ia(*), marca_referencias(*), marca_piezas(*), calendarios(id, anio, mes, publicado, calendario_piezas(tipo), calendario_comentarios(resuelto))').order('orden').order('nombre'),
     supabase.from('recursos').select('*').order('orden'),
     supabase.from('prompts').select('*').order('orden'),
     supabase.from('tutoriales').select('*').order('orden'),
