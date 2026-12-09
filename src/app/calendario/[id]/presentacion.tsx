@@ -148,12 +148,12 @@ function Fila({ titulo, dato, children }: { titulo: string; dato: string; childr
 function Pieza({ p, n, etiqueta, ratio, abrir }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void }) {
   const vertical = ratio === '9 / 16';
   return (
-    <article className="cal-pieza" style={sx(`flex: none; width: ${vertical ? 'min(300px, 78vw)' : 'min(400px, 84vw)'}; scroll-snap-align: start; display: flex; flex-direction: column; gap: 18px; padding: 18px 18px 22px; border-radius: 26px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
+    <article className="cal-pieza" style={sx(`flex: none; width: ${vertical ? 'min(800px, calc(100vw - 112px))' : 'min(1000px, calc(100vw - 112px))'}; scroll-snap-align: start; display: grid; grid-template-columns: ${vertical ? 'minmax(0, 320px)' : 'minmax(0, 420px)'} minmax(0, 1fr); gap: 44px; align-items: start; padding: 24px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
       <Visor p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} />
-      <div style={sx('display: flex; flex-direction: column; gap: 10px; padding: 0 4px; min-width: 0;')}>
-        <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
-        {p.titulo && <h3 style={sx('margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; text-wrap: balance;')}>{p.titulo}</h3>}
-        <Copy texto={p.copy} compacto />
+      <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 8px 4px; min-width: 0;')}>
+        <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
+        {p.titulo && <h3 style={sx('margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance;')}>{p.titulo}</h3>}
+        <Copy texto={p.copy} />
       </div>
     </article>
   );
