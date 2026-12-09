@@ -67,6 +67,5 @@ button { color: #221F26; }
 }
 
 /* Ancho de cada pantalla de historia en el calendario */
-.cal-historia { --hw: 196px; }
-@media (max-width: 860px) { .cal-historia { --hw: calc((100vw - 46px) / 2); } }
+@media (max-width: 860px) { .cal-flecha { display: none !important; } }
 @keyframes girar { to { transform: rotate(360deg); } }

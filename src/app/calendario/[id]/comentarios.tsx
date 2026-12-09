@@ -20,8 +20,8 @@ function cuando(iso: string) {
   return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 }
 
-export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPlaca = 'Placa' }: {
-  calId: string; piezas: { id: string; etiqueta: string }[]; iniciales: CalendarioComentario[]; placa?: number | null; etiquetaPlaca?: string;
+export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPlaca = 'Placa', nombrePieza = 'pieza' }: {
+  calId: string; piezas: { id: string; etiqueta: string }[]; iniciales: CalendarioComentario[]; placa?: number | null; etiquetaPlaca?: string; nombrePieza?: string;
 }) {
   const ids = new Set(piezas.map((p) => p.id));
   const [lista, setLista] = useState(() => iniciales.filter((c) => ids.has(c.pieza_id)));
@@ -91,7 +91,7 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
               {piezas.map((p) => <option key={p.id} value={p.id}>{p.etiqueta}</option>)}
             </select>
           )}
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={2000} autoFocus placeholder={varias ? '¿Qué cambiarías de esta historia?' : '¿Qué cambiarías de esta pieza?'} style={sx(CAMPO + ' resize: vertical; min-height: 84px; line-height: 1.5;')} />
+          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={2000} autoFocus placeholder={varias ? '¿Qué cambiarías de esta historia?' : `¿Qué cambiarías de esta ${nombrePieza}?`} style={sx(CAMPO + ' resize: vertical; min-height: 84px; line-height: 1.5;')} />
           <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 8px;')}>
             <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} placeholder="Tu nombre" style={sx(CAMPO + ' flex: 1 1 150px; width: auto;')} />
             {!varias && placa && (
