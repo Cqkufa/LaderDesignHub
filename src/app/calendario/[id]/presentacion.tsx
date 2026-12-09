@@ -68,7 +68,7 @@ function Portada({ cal, mes, primera }: { cal: CalendarioCompleto; mes: string; 
           <span style={sx('font-size: 13px; color: rgba(255,246,242,.75);')}>Cliente · <strong style={sx('color: #FFF6F2; font-weight: 500;')}>{cal.marca.nombre}</strong></span>
         </div>
         <h1 style={sx('margin: 28px 0 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 26px; line-height: .9;')}>
-          <span style={sx('font-size: clamp(64px, 13vw, 190px); font-weight: 600; letter-spacing: -.05em; background: linear-gradient(100deg, #A27BFF 10%, #E51E9B 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em;')}>{mes}</span>
+          <span style={sx('font-size: clamp(60px, 12vw, 176px); font-weight: 600; letter-spacing: -.05em; background: linear-gradient(100deg, #A27BFF 10%, #E51E9B 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .06em 0; margin-right: -.1em;')}>{mes}</span>
           <span style={sx('font-size: clamp(28px, 4vw, 56px); font-weight: 300; letter-spacing: -.02em; color: rgba(255,246,242,.85); padding-bottom: .18em;')}>{cal.anio}</span>
         </h1>
         <p style={sx('margin: 26px 0 0; font-size: 17px; line-height: 1.6; color: rgba(255,246,242,.7); max-width: 52ch;')}>
