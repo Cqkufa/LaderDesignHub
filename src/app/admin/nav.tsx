@@ -5,7 +5,7 @@ import { HLink, sx, TAB, TAB_ON } from '@/components/ui';
 
 export function AdminNav({ admin, email }: { admin: boolean; email: string }) {
   const path = usePathname();
-  const items: [string, string][] = [['/admin/clientes', 'Clientes'], ['/admin/recursos', 'Recursos'], ['/admin/prompts', 'Prompts'], ['/admin/tutoriales', 'Tutoriales'], ['/admin/workflows', 'Workflows'], ...(admin ? [['/admin/equipo', 'Equipo'] as [string, string]] : [])];
+  const items: [string, string][] = [['/admin/clientes', 'Clientes'], ['/admin/calendarios', 'Calendarios'], ['/admin/recursos', 'Recursos'], ['/admin/prompts', 'Prompts'], ['/admin/tutoriales', 'Tutoriales'], ['/admin/workflows', 'Workflows'], ...(admin ? [['/admin/equipo', 'Equipo'] as [string, string]] : [])];
   return (
     <header style={sx('position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(34,31,38,.08);')}>
       <div className="sec" style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 16px; max-width: 1120px; margin: 0 auto; padding: 14px 56px;')}>

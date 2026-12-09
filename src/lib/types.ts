@@ -33,7 +33,7 @@ export interface CalendarioPieza {
   fecha: string | null; imagenes: string[]; video_url: string | null; orden: number;
 }
 export interface Calendario {
-  id: string; marca_id: string; anio: number; mes: number; titulo: string | null; nota: string | null; publicado: boolean; creado: string;
+  id: string; marca_id: string; anio: number; mes: number; titulo: string | null; nota: string | null; publicado: boolean; vista?: 'fila' | 'instagram'; creado: string;
 }
 export interface CalendarioCompleto extends Calendario {
   marca: { id: string; nombre: string; logo_url: string | null; colores: string[] };

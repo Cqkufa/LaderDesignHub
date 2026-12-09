@@ -256,8 +256,10 @@ create table if not exists public.calendarios (
   titulo text,
   nota text,                                   -- mensaje opcional para el cliente
   publicado boolean not null default true,
+  vista text not null default 'fila',          -- diseño de la presentación: fila | instagram
   creado timestamptz not null default now()
 );
+alter table public.calendarios add column if not exists vista text not null default 'fila';
 
 create table if not exists public.calendario_piezas (
   id uuid primary key default gen_random_uuid(),

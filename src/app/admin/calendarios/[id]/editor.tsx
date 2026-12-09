@@ -14,7 +14,7 @@ const RATIO: Record<string, string> = { carrusel: '4 / 5', post: '4 / 5', reel: 
 export function EditorCalendario({ cal, marca, piezas: iniciales }: { cal: Calendario; marca: { id: string; nombre: string }; piezas: CalendarioPieza[] }) {
   const router = useRouter();
   const { copiado, copiar } = useCopiar();
-  const [d, setD] = useState({ mes: cal.mes, anio: cal.anio, nota: cal.nota ?? '', publicado: cal.publicado });
+  const [d, setD] = useState({ mes: cal.mes, anio: cal.anio, nota: cal.nota ?? '', publicado: cal.publicado, vista: cal.vista ?? 'fila' });
   const [piezas, setPiezas] = useState(iniciales);
   const [abierta, setAbierta] = useState<string | null>(null);
   const [msg, setMsg] = useState({ texto: '', tipo: 'ok' as 'ok' | 'error' });
@@ -24,7 +24,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales }: { cal: Calen
 
   async function guardarDatos() {
     setGuardando(true);
-    const r = await guardar('calendarios', { mes: d.mes, anio: d.anio, nota: d.nota.trim() || null, publicado: d.publicado }, cal.id);
+    const r = await guardar('calendarios', { mes: d.mes, anio: d.anio, nota: d.nota.trim() || null, publicado: d.publicado, vista: d.vista }, cal.id);
     setGuardando(false);
     setMsg(r.error ? { texto: r.error, tipo: 'error' } : { texto: '✓ Guardado', tipo: 'ok' });
     router.refresh();
@@ -51,7 +51,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales }: { cal: Calen
     if (!confirm(`¿Borrar el calendario de ${nombreMes(cal.mes)} ${cal.anio} con todas sus piezas?`)) return;
     const r = await borrar('calendarios', cal.id);
     if (r.error) return setMsg({ texto: r.error, tipo: 'error' });
-    router.replace(`/admin/clientes/${marca.id}`);
+    router.replace('/admin/calendarios');
     router.refresh();
   }
 
@@ -59,7 +59,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales }: { cal: Calen
     <>
       <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;')}>
         <div>
-          <HLink href={`/admin/clientes/${marca.id}`} s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← {marca.nombre}</HLink>
+          <HLink href="/admin/calendarios" s="font-size: 12px; font-weight: 500; color: #A8A2AE;" h="color: #5B10E8;">← Calendarios · {marca.nombre}</HLink>
           <h1 style={sx('margin: 8px 0 0; font-size: 36px; font-weight: 600; letter-spacing: -.03em;')}>{nombreMes(d.mes)} {d.anio}</h1>
           <p style={sx('margin: 6px 0 0; font-size: 13.5px; color: #6E6873;')}>{resumenPiezas(piezas) || 'Sin piezas todavía'}</p>
         </div>
@@ -73,6 +73,7 @@ export function EditorCalendario({ cal, marca, piezas: iniciales }: { cal: Calen
         <Grilla min={180}>
           <label>Mes<select value={d.mes} onChange={(e) => setD({ ...d, mes: Number(e.target.value) })}>{MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
           <label>Año<select value={d.anio} onChange={(e) => setD({ ...d, anio: Number(e.target.value) })}>{[hoy - 1, hoy, hoy + 1].map((a) => <option key={a} value={a}>{a}</option>)}</select></label>
+          <label>Diseño de la presentación<select value={d.vista} onChange={(e) => setD({ ...d, vista: e.target.value as 'fila' | 'instagram' })}><option value="fila">Piezas en fila</option><option value="instagram">Feed de Instagram</option></select></label>
           <label style={sx('flex-direction: row; align-items: center; gap: 8px; align-self: end; padding-bottom: 10px; cursor: pointer;')}>
             <input type="checkbox" checked={d.publicado} onChange={(e) => setD({ ...d, publicado: e.target.checked })} /> Visible por link
           </label>

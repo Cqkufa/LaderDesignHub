@@ -24,7 +24,7 @@ export default async function CalendarioPage({ params, searchParams }: PageProps
   const cal = await getCalendario((await params).id);
   if (!cal || !cal.publicado) notFound();
   // ?vista=instagram: versión alternativa con el feed del perfil.
-  const vista = (await searchParams).vista;
+  const vista = (await searchParams).vista ?? cal.vista;
   if (vista === 'instagram') return <VistaInstagram cal={cal} />;
   return <Presentacion cal={cal} />;
 }
