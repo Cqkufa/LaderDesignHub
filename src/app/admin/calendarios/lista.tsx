@@ -67,6 +67,7 @@ export function ListaCalendarios({ clientes }: { clientes: ClienteCalendarios[] 
                 <span style={sx('display: flex; flex-direction: column; gap: 3px;')}>
                   <span style={sx('font-size: 17px; font-weight: 600; letter-spacing: -.01em;')}>{nombreMes(cal.mes)} {cal.anio}{cal.publicado ? '' : <span style={sx('font-size: 12px; font-weight: 500; color: #C8156F;')}> · oculto</span>}</span>
                   <span style={sx('font-size: 12.5px; color: #A8A2AE;')}>{resumenPiezas(cal.calendario_piezas) || 'Sin piezas'}</span>
+                  {(() => { const n = (cal.calendario_comentarios ?? []).filter((c) => !c.resuelto).length; return n > 0 ? <span style={sx('align-self: flex-start; margin-top: 4px; padding: 3px 10px; border-radius: 100px; background: #FDE7F2; color: #C8156F; font-size: 11.5px; font-weight: 600;')}>💬 {n} {n === 1 ? 'comentario nuevo' : 'comentarios nuevos'}</span> : null; })()}
                 </span>
                 <span style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 8px;')}>
                   <HLink href={`/admin/calendarios/${cal.id}`} s="padding: 8px 16px; border-radius: 100px; background: #5B10E8; color: #FFF6F2; font-size: 12.5px; font-weight: 500;" h="background: #E51E9B; color: #FFF6F2;">Editar</HLink>

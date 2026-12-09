@@ -8,7 +8,7 @@ export default async function AdminCalendarios() {
   const supabase = await createClient();
   const { data } = await supabase
     .from('marcas')
-    .select('id, nombre, logo_url, calendarios(id, anio, mes, publicado, calendario_piezas(tipo))')
+    .select('id, nombre, logo_url, calendarios(id, anio, mes, publicado, calendario_piezas(tipo), calendario_comentarios(resuelto))')
     .order('orden')
     .order('nombre');
   const clientes = (data ?? []) as (Omit<ClienteCalendarios, 'calendarios'> & { calendarios: CalendarioResumen[] })[];

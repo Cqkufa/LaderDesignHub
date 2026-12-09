@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { HButton, sx, useCopiar } from '@/components/ui';
 import { nombreMes, resumenPiezas } from '@/lib/meses';
-import type { CalendarioCompleto, CalendarioPieza } from '@/lib/types';
+import type { CalendarioComentario, CalendarioCompleto, CalendarioPieza } from '@/lib/types';
+import { Comentarios } from './comentarios';
 
 // Presentación del calendario para el cliente, con la identidad de Lader:
 // portada oscura, piezas sobre crema, cada pieza con su visor y su copy.
@@ -32,10 +33,15 @@ export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
         <section key={s.tipo} id={s.tipo} className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
           <EncabezadoSeccion titulo={s.titulo} dato={`${s.piezas.length} ${s.piezas.length === 1 ? s.singular.toLowerCase() : s.titulo.toLowerCase()}`} />
           {s.tipo === 'historia' ? (
-            <Historias piezas={s.piezas} abrir={setLb} />
+            <>
+              <Historias piezas={s.piezas} abrir={setLb} />
+              <div style={sx('margin-top: 34px; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07);')}>
+                <Comentarios calId={cal.id} piezas={s.piezas.map((p, n) => ({ id: p.id, etiqueta: `Historia ${String(n + 1).padStart(2, '0')}` }))} iniciales={cal.comentarios} />
+              </div>
+            </>
           ) : (
             <div style={sx('display: flex; flex-direction: column; gap: 28px;')}>
-              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} />)}
+              {s.piezas.map((p, i) => <Pieza key={p.id} p={p} n={i + 1} etiqueta={s.singular} ratio={s.ratio} abrir={setLb} calId={cal.id} comentarios={cal.comentarios} />)}
             </div>
           )}
         </section>
@@ -110,15 +116,19 @@ function EncabezadoSeccion({ titulo, dato }: { titulo: string; dato: string }) {
   );
 }
 
-function Pieza({ p, n, etiqueta, ratio, abrir }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void }) {
+function Pieza({ p, n, etiqueta, ratio, abrir, calId, comentarios }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void; calId: string; comentarios: CalendarioComentario[] }) {
   const vertical = ratio === '9 / 16';
+  const [placa, setPlaca] = useState(0);
   return (
     <article className="cal-pieza" style={sx(`display: grid; grid-template-columns: ${vertical ? 'minmax(0, 340px)' : 'minmax(0, 460px)'} minmax(0, 1fr); gap: 44px; align-items: start; padding: 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.07); box-shadow: 0 30px 60px -48px rgba(34,31,38,.45);`)}>
-      <Visor p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} />
+      <Visor p={p} ratio={ratio} etiquetaPrimera={p.tipo === 'reel' && !p.video_url && p.imagenes.length > 1 ? 'PORTADA' : undefined} abrir={abrir} onPlaca={setPlaca} />
       <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 8px 4px; min-width: 0;')}>
         <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>{etiqueta.toUpperCase()} {String(n).padStart(2, '0')}{p.fecha ? ` · ${p.fecha}` : ''}{p.imagenes.length > 1 && p.tipo !== 'reel' ? ` · ${p.imagenes.length} PLACAS` : ''}</span>
         {p.titulo && <h3 style={sx('margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; text-wrap: balance;')}>{p.titulo}</h3>}
         <Copy texto={p.copy} />
+        <div style={sx('margin-top: 10px; padding-top: 20px; border-top: 1px solid rgba(34,31,38,.08);')}>
+          <Comentarios calId={calId} piezas={[{ id: p.id, etiqueta: p.titulo }]} iniciales={comentarios} placa={p.imagenes.length > 1 && !p.video_url ? placa + 1 : null} etiquetaPlaca={p.tipo === 'reel' ? 'Imagen' : 'Placa'} />
+        </div>
       </div>
     </article>
   );
@@ -141,7 +151,7 @@ export function Copy({ texto }: { texto: string }) {
 }
 
 /** Carrusel deslizable de las placas. Los controles van debajo, para no tapar el diseño. */
-function Visor({ p, ratio, etiquetaPrimera, abrir }: { p: CalendarioPieza; ratio: string; etiquetaPrimera?: string; abrir: (lb: Lightbox) => void }) {
+function Visor({ p, ratio, etiquetaPrimera, abrir, onPlaca }: { p: CalendarioPieza; ratio: string; etiquetaPrimera?: string; abrir: (lb: Lightbox) => void; onPlaca?: (i: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const total = p.imagenes.length;
@@ -157,7 +167,7 @@ function Visor({ p, ratio, etiquetaPrimera, abrir }: { p: CalendarioPieza; ratio
   return (
     <div style={sx('display: flex; flex-direction: column; gap: 12px;')}>
       <div style={sx(`position: relative; aspect-ratio: ${ratio}; border-radius: 20px; overflow: hidden; background: #F3ECE8;`)}>
-        <div ref={ref} className="sin-barra" onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} style={sx('display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory;')}>
+        <div ref={ref} className="sin-barra" onScroll={(e) => { const n = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth); setI(n); onPlaca?.(n); }} style={sx('display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory;')}>
           {p.imagenes.map((src, k) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={src} src={src} alt={`${p.titulo} — ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} onClick={() => abrir({ imagenes: p.imagenes, i: k, titulo: p.titulo })} style={sx('flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; cursor: zoom-in;')} />
@@ -207,10 +217,7 @@ function Historias({ piezas, abrir }: { piezas: CalendarioPieza[]; abrir: (lb: L
     <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 28px;')}>
       {piezas.map((p, n) => (
         <div key={p.id} className="cal-historia" style={sx(`display: flex; flex-direction: column; gap: 12px; width: calc(${p.imagenes.length} * var(--hw) + ${p.imagenes.length - 1} * 10px); max-width: 100%;`)}>
-          <span style={sx('display: flex; flex-direction: column; gap: 4px; min-height: 40px;')}>
-            <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.imagenes.length > 1 ? ` · ${p.imagenes.length} PANTALLAS` : ''}</span>
-            {p.titulo && <span style={sx('font-size: 13px; line-height: 1.35; font-weight: 500; color: #3B3640;')}>{p.titulo}</span>}
-          </span>
+          <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.imagenes.length > 1 ? ` · ${p.imagenes.length} PANTALLAS` : ''}</span>
           <div style={sx('display: flex; gap: 10px;')}>
             {p.imagenes.map((src) => (
               <div key={src} style={sx('flex: 1 1 0; min-width: 0;')}>

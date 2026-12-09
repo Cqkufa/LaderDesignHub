@@ -2,7 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { createClient } from './supabase/server';
 import { clienteServicio } from './supabase/servicio';
-import type { Calendario, CalendarioCompleto, CalendarioPieza, HubData, Marca, Perfil } from './types';
+import type { Calendario, CalendarioComentario, CalendarioCompleto, CalendarioPieza, HubData, Marca, Perfil } from './types';
 
 /** Usuario logueado con su perfil. Sin sesión, al login; con sesión pero sin perfil, perfil = null. */
 export async function getSesion() {
@@ -57,10 +57,11 @@ export async function getCalendario(id: string): Promise<CalendarioCompleto | nu
   const supabase = clienteServicio() ?? (await createClient());
   const { data } = await supabase
     .from('calendarios')
-    .select('*, marcas(id, nombre, logo_url, colores), calendario_piezas(*)')
+    .select('*, marcas(id, nombre, logo_url, colores), calendario_piezas(*), calendario_comentarios(*)')
     .eq('id', id)
     .maybeSingle();
   if (!data) return null;
-  const { marcas: marca, calendario_piezas, ...cal } = data as Calendario & { marcas: Pick<Marca, 'id' | 'nombre' | 'logo_url' | 'colores'>; calendario_piezas: CalendarioPieza[] };
-  return { ...cal, marca, piezas: [...calendario_piezas].sort((a, b) => a.orden - b.orden) };
+  const { marcas: marca, calendario_piezas, calendario_comentarios, ...cal } = data as Calendario & { marcas: Pick<Marca, 'id' | 'nombre' | 'logo_url' | 'colores'>; calendario_piezas: CalendarioPieza[]; calendario_comentarios: CalendarioComentario[] | null };
+  const comentarios = [...(calendario_comentarios ?? [])].sort((a, b) => a.creado.localeCompare(b.creado));
+  return { ...cal, marca, piezas: [...calendario_piezas].sort((a, b) => a.orden - b.orden), comentarios };
 }

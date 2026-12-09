@@ -35,11 +35,15 @@ export interface CalendarioPieza {
 export interface Calendario {
   id: string; marca_id: string; anio: number; mes: number; titulo: string | null; nota: string | null; publicado: boolean; vista?: 'fila' | 'instagram'; creado: string;
 }
+export interface CalendarioComentario {
+  id: string; calendario_id: string; pieza_id: string; placa: number | null; nombre: string; texto: string; resuelto: boolean; creado: string;
+}
 export interface CalendarioCompleto extends Calendario {
   marca: { id: string; nombre: string; logo_url: string | null; colores: string[] };
   piezas: CalendarioPieza[];
+  comentarios: CalendarioComentario[];
 }
-export interface CalendarioResumen { id: string; anio: number; mes: number; publicado: boolean; calendario_piezas: { tipo: string }[] }
+export interface CalendarioResumen { id: string; anio: number; mes: number; publicado: boolean; calendario_piezas: { tipo: string }[]; calendario_comentarios?: { resuelto: boolean }[] }
 
 export interface Marca {
   id: string; nombre: string; iniciales: string | null; sector: string; estado: Estado; desde: string | null;

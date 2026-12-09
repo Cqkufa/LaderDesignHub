@@ -284,3 +284,20 @@ begin
     execute format('create policy escribir on public.%I for all to authenticated using (public.es_editor()) with check (public.es_editor())', t);
   end loop;
 end $$;
+-- Comentarios del cliente sobre las piezas del calendario (sin login).
+create table if not exists public.calendario_comentarios (
+  id uuid primary key default gen_random_uuid(),
+  calendario_id uuid not null references public.calendarios on delete cascade,
+  pieza_id uuid not null references public.calendario_piezas on delete cascade,
+  placa int,                                   -- número de placa que estaba mirando (1, 2, ...)
+  nombre text not null check (char_length(nombre) between 1 and 60),
+  texto text not null check (char_length(texto) between 1 and 2000),
+  resuelto boolean not null default false,
+  creado timestamptz not null default now()
+);
+create index if not exists calendario_comentarios_cal on public.calendario_comentarios (calendario_id, creado);
+alter table public.calendario_comentarios enable row level security;
+drop policy if exists "comentarios leer" on public.calendario_comentarios;
+create policy "comentarios leer" on public.calendario_comentarios for select using (true);
+drop policy if exists "comentarios editar" on public.calendario_comentarios;
+create policy "comentarios editar" on public.calendario_comentarios for all using (public.es_editor()) with check (public.es_editor());
