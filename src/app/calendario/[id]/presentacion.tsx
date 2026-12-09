@@ -237,6 +237,8 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios }: { p
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const burbujas = useRef<HTMLDivElement>(null);
+  const arrastre = useRef<{ x: number; left: number; movio: boolean } | null>(null);
+  const [arrastrando, setArrastrando] = useState(false);
   const actual = piezas[Math.min(h, piezas.length - 1)];
   const pantalla = actual ? Math.min(k, actual.imagenes.length - 1) : 0;
   const num = (n: number) => String(n + 1).padStart(2, '0');
@@ -275,7 +277,19 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios }: { p
 
   return (
     <>
-      <div ref={burbujas} className="sin-barra" style={sx('display: flex; gap: 18px; overflow-x: auto; padding: 4px 4px 14px; margin: 0 -4px 22px;')}>
+      <div ref={burbujas} className="sin-barra"
+        onPointerDown={(e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; arrastre.current = { x: e.clientX, left: e.currentTarget.scrollLeft, movio: false }; }}
+        onPointerMove={(e) => {
+          const a = arrastre.current; if (!a) return;
+          const dx = e.clientX - a.x;
+          if (!a.movio && Math.abs(dx) > 5) { a.movio = true; setArrastrando(true); e.currentTarget.setPointerCapture(e.pointerId); }
+          if (a.movio) e.currentTarget.scrollLeft = a.left - dx;
+        }}
+        onPointerUp={() => { setArrastrando(false); setTimeout(() => { arrastre.current = null; }); }}
+        onPointerCancel={() => { arrastre.current = null; setArrastrando(false); }}
+        onClickCapture={(e) => { if (arrastre.current?.movio) { e.preventDefault(); e.stopPropagation(); } arrastre.current = null; }}
+        onDragStart={(e) => e.preventDefault()}
+        style={sx(`display: flex; gap: 18px; overflow-x: auto; padding: 4px 60px 14px 4px; margin: 0 -4px 22px; cursor: ${arrastrando ? 'grabbing' : 'grab'}; user-select: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent);`)}>
         {piezas.map((p, n) => {
           const activa = n === h;
           const c = cuenta(p.id);
