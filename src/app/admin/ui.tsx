@@ -84,3 +84,64 @@ export function Subir({ valor, onChange, carpeta, acepta, etiqueta, ayuda, vista
     </div>
   );
 }
+
+/** Varias imágenes en orden (placas de un carrusel, historias): subir, reordenar y quitar. */
+export function SubirVarias({ valor, onChange, carpeta, etiqueta, ayuda, ratio = '4 / 5' }: { valor: string[]; onChange: (urls: string[]) => void; carpeta: string; etiqueta: string; ayuda?: string; ratio?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [subiendo, setSubiendo] = useState('');
+  const [error, setError] = useState('');
+
+  async function subir(lista: FileList | File[]) {
+    // Se ordenan por nombre para respetar 01, 02, 03… al subir varias juntas.
+    const archivos = [...lista].filter((f) => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (!archivos.length) return;
+    setError('');
+    const supabase = createClient();
+    const nuevas: string[] = [];
+    for (const [k, f] of archivos.entries()) {
+      setSubiendo(`Subiendo ${k + 1} de ${archivos.length}…`);
+      const ext = f.name.split('.').pop()?.toLowerCase() || 'png';
+      const path = `${carpeta}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from('archivos').upload(path, f, { contentType: f.type, cacheControl: '31536000' });
+      if (error) { setError(`${f.name}: ${error.message}`); break; }
+      nuevas.push(supabase.storage.from('archivos').getPublicUrl(path).data.publicUrl);
+    }
+    setSubiendo('');
+    onChange([...valor, ...nuevas]);
+  }
+  const mover = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= valor.length) return;
+    const n = [...valor];
+    [n[i], n[j]] = [n[j], n[i]];
+    onChange(n);
+  };
+
+  return (
+    <div style={sx('display: flex; flex-direction: column; gap: 8px;')}>
+      <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #6E6873;')}>{etiqueta.toUpperCase()} · {valor.length}</span>
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); subir(e.dataTransfer.files); }}
+        style={sx('display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px dashed rgba(34,31,38,.2); border-radius: 14px; background: #FFF6F2;')}
+      >
+        {valor.map((src, i) => (
+          <div key={src} style={sx('display: flex; flex-direction: column; gap: 4px; width: 92px;')}>
+            <span style={sx(`position: relative; display: block; width: 92px; aspect-ratio: ${ratio}; border-radius: 8px; border: 1px solid rgba(34,31,38,.1); background: #FFFFFF center / cover no-repeat url("${src}");`)}>
+              <span style={sx('position: absolute; left: 4px; top: 4px; font-size: 10px; font-weight: 600; color: #FFFFFF; background: rgba(34,31,38,.6); border-radius: 6px; padding: 1px 5px;')}>{i + 1}</span>
+            </span>
+            <span style={sx('display: flex; justify-content: space-between;')}>
+              <button type="button" title="Mover antes" onClick={() => mover(i, -1)} style={sx(BTN_MINI + ' width: 26px; height: 24px; font-size: 10px;' + (i === 0 ? ' opacity: .3;' : ''))}>◀</button>
+              <button type="button" title="Quitar" onClick={() => onChange(valor.filter((_, k) => k !== i))} style={sx(BTN_MINI + ' width: 26px; height: 24px; font-size: 10px;')}>✕</button>
+              <button type="button" title="Mover después" onClick={() => mover(i, 1)} style={sx(BTN_MINI + ' width: 26px; height: 24px; font-size: 10px;' + (i === valor.length - 1 ? ' opacity: .3;' : ''))}>▶</button>
+            </span>
+          </div>
+        ))}
+        <button type="button" onClick={() => input.current?.click()} style={sx(`width: 92px; aspect-ratio: ${ratio}; display: grid; place-items: center; border: 1px dashed rgba(91,16,232,.4); border-radius: 8px; background: #FFFFFF; color: #5B10E8; font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; padding: 6px;`)}>{subiendo || '+ Sumar imágenes'}</button>
+        <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { if (e.target.files) subir(e.target.files); e.target.value = ''; }} />
+      </div>
+      <span style={sx('font-size: 11.5px; color: #A8A2AE;')}>{ayuda ?? 'Arrastrá varias juntas: se ordenan por nombre de archivo (01, 02, 03…).'}</span>
+      <Aviso texto={error} />
+    </div>
+  );
+}

@@ -50,3 +50,12 @@ button { color: #221F26; }
 .scroll-fino { scrollbar-width: thin; scrollbar-color: rgba(91,16,232,.35) transparent; }
 .scroll-fino::-webkit-scrollbar { width: 4px; }
 .scroll-fino::-webkit-scrollbar-thumb { background: rgba(91,16,232,.35); border-radius: 4px; }
+
+/* Carruseles de la presentación de calendarios */
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+@media (max-width: 860px) {
+  .cal-pieza { grid-template-columns: 1fr !important; gap: 22px !important; }
+  .cal-sec { padding-left: 18px !important; padding-right: 18px !important; }
+  .cal-nav-links { display: none !important; }
+}

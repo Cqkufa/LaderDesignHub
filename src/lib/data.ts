@@ -2,7 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { createClient } from './supabase/server';
 import { clienteServicio } from './supabase/servicio';
-import type { HubData, Perfil } from './types';
+import type { Calendario, CalendarioCompleto, CalendarioPieza, HubData, Marca, Perfil } from './types';
 
 /** Usuario logueado con su perfil. Sin sesión, al login; con sesión pero sin perfil, perfil = null. */
 export async function getSesion() {
@@ -28,7 +28,7 @@ export async function getHubData(): Promise<HubData> {
   // El hub es público: se lee del lado del servidor, sin depender de quién mira.
   const supabase = clienteServicio() ?? (await createClient());
   const [marcas, recursos, prompts, tutoriales, workflows] = await Promise.all([
-    supabase.from('marcas').select('*, marca_links(*), marca_ia(*), marca_referencias(*), marca_piezas(*)').order('orden').order('nombre'),
+    supabase.from('marcas').select('*, marca_links(*), marca_ia(*), marca_referencias(*), marca_piezas(*), calendarios(id, anio, mes, publicado, calendario_piezas(tipo))').order('orden').order('nombre'),
     supabase.from('recursos').select('*').order('orden'),
     supabase.from('prompts').select('*').order('orden'),
     supabase.from('tutoriales').select('*').order('orden'),
@@ -49,4 +49,18 @@ export async function getHubData(): Promise<HubData> {
     tutoriales: tutoriales.data ?? [],
     workflows: workflows.data ?? []
   };
+}
+
+/** Un calendario con su cliente y piezas, para la página que se comparte con el cliente. */
+export async function getCalendario(id: string): Promise<CalendarioCompleto | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = clienteServicio() ?? (await createClient());
+  const { data } = await supabase
+    .from('calendarios')
+    .select('*, marcas(id, nombre, logo_url, colores), calendario_piezas(*)')
+    .eq('id', id)
+    .maybeSingle();
+  if (!data) return null;
+  const { marcas: marca, calendario_piezas, ...cal } = data as Calendario & { marcas: Pick<Marca, 'id' | 'nombre' | 'logo_url' | 'colores'>; calendario_piezas: CalendarioPieza[] };
+  return { ...cal, marca, piezas: [...calendario_piezas].sort((a, b) => a.orden - b.orden) };
 }

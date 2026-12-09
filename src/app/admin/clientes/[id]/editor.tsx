@@ -6,6 +6,7 @@ import { driveEmbed } from '@/components/drive';
 import { HLink, sx } from '@/components/ui';
 import type { Manual, Marca } from '@/lib/types';
 import { borrar, guardar } from '../../actions';
+import { PanelCalendarios } from '../../calendarios/panel';
 import { ListaHijos, type Campo } from '../../hijos';
 import { Aviso, Boton, Grilla, lineas, Panel, slug, Subir } from '../../ui';
 
@@ -232,6 +233,7 @@ function Hijos({ marca, recursosIa }: { marca: Marca; recursosIa: { id: string; 
           vacio={{ titulo: '', canal: 'Orgánico', formato: 'Feed', fecha: '', url: '', imagen_url: null }}
           resumen={(f) => ({ titulo: String(f.titulo), sub: [f.canal, f.formato, f.fecha].filter(Boolean).join(' · '), url: String(f.url) })} />
       </Panel>
+      <PanelCalendarios marca={marca} />
     </>
   );
 }

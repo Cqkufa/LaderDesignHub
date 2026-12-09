@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Rol } from '@/lib/types';
 
 // Los permisos reales los aplica Supabase (RLS): acá solo se arma el pedido.
-const TABLAS = ['marcas', 'marca_links', 'marca_ia', 'marca_referencias', 'marca_piezas', 'recursos', 'prompts', 'tutoriales', 'workflows'] as const;
+const TABLAS = ['marcas', 'marca_links', 'marca_ia', 'marca_referencias', 'marca_piezas', 'recursos', 'prompts', 'tutoriales', 'workflows', 'calendarios', 'calendario_piezas'] as const;
 export type Tabla = (typeof TABLAS)[number];
 type Resultado = { error?: string; id?: string };
 

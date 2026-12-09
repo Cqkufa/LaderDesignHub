@@ -28,11 +28,25 @@ export interface MarcaPieza {
   imagen_url: string | null; orden: number;
 }
 
+export interface CalendarioPieza {
+  id: string; calendario_id: string; tipo: 'carrusel' | 'reel' | 'historia' | 'post'; titulo: string; copy: string;
+  fecha: string | null; imagenes: string[]; video_url: string | null; orden: number;
+}
+export interface Calendario {
+  id: string; marca_id: string; anio: number; mes: number; titulo: string | null; nota: string | null; publicado: boolean; creado: string;
+}
+export interface CalendarioCompleto extends Calendario {
+  marca: { id: string; nombre: string; logo_url: string | null; colores: string[] };
+  piezas: CalendarioPieza[];
+}
+export interface CalendarioResumen { id: string; anio: number; mes: number; publicado: boolean; calendario_piezas: { tipo: string }[] }
+
 export interface Marca {
   id: string; nombre: string; iniciales: string | null; sector: string; estado: Estado; desde: string | null;
   responsable: string | null; descripcion: string; colores: string[]; logo_url: string | null; banner_url: string | null;
   manual: Manual | null; orden: number; actualizado: string;
   marca_links: MarcaLink[]; marca_ia: MarcaIa[]; marca_referencias: MarcaReferencia[]; marca_piezas: MarcaPieza[];
+  calendarios?: CalendarioResumen[];
 }
 
 export interface Recurso {

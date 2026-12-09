@@ -242,3 +242,43 @@ create policy "editores modifican" on storage.objects for update to authenticate
   using (bucket_id = 'archivos' and public.es_editor());
 create policy "editores borran" on storage.objects for delete to authenticated
   using (bucket_id = 'archivos' and public.es_editor());
+
+-- ─────────────────────────────────────────────
+-- Calendarios de contenido (uno por cliente y mes), con sus piezas.
+-- Se comparten con el cliente por un link propio: /calendario/<id>
+-- ─────────────────────────────────────────────
+
+create table if not exists public.calendarios (
+  id uuid primary key default gen_random_uuid(),
+  marca_id text not null references public.marcas on delete cascade on update cascade,
+  anio int not null,
+  mes int not null check (mes between 1 and 12),
+  titulo text,
+  nota text,                                   -- mensaje opcional para el cliente
+  publicado boolean not null default true,
+  creado timestamptz not null default now()
+);
+
+create table if not exists public.calendario_piezas (
+  id uuid primary key default gen_random_uuid(),
+  calendario_id uuid not null references public.calendarios on delete cascade,
+  tipo text not null default 'carrusel' check (tipo in ('carrusel', 'reel', 'historia', 'post')),
+  titulo text not null default '',
+  copy text not null default '',
+  fecha text,
+  imagenes text[] not null default '{}',       -- placas en orden (en reels: portada y fotogramas)
+  video_url text,
+  orden int not null default 0
+);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['calendarios', 'calendario_piezas'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists leer on public.%I', t);
+    execute format('drop policy if exists escribir on public.%I', t);
+    execute format('create policy leer on public.%I for select to anon, authenticated using (true)', t);
+    execute format('create policy escribir on public.%I for all to authenticated using (public.es_editor()) with check (public.es_editor())', t);
+  end loop;
+end $$;

@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { driveEmbed, useAbrir } from '@/components/drive';
 import { useHub } from '@/components/hub';
 import { logoBg, pill, portada } from '@/components/marca-util';
-import { Bloque, Chips, HA, HSpan, iniciales, Migas, sx, TAB, TAB_ON } from '@/components/ui';
+import { Bloque, Chips, HA, HButton, HSpan, iniciales, Migas, sx, TAB, TAB_ON, useCopiar } from '@/components/ui';
+import { nombreMes, resumenPiezas } from '@/lib/meses';
 import type { Marca, MarcaLink } from '@/lib/types';
 
 const ICON: Record<string, string> = { identidad: '◎', fotos: '▣', comercial: '▤', graficos: '✧', templates: '⧉', crudos: '◌', otros: '…' };
@@ -33,6 +34,7 @@ export default function MarcaPage() {
     ['recursos', 'Recursos', String(m.marca_links.length)],
     ['referencias', 'Referencias', String(m.marca_referencias.length)],
     ['piezas', 'Piezas', String(m.marca_piezas.length)],
+    ['calendarios', 'Calendarios', String(m.calendarios?.filter((c) => c.publicado).length ?? 0)],
     ...(m.manual && m.manual.tipo !== 'identidad' ? [['manual', 'Manual', ''] as [string, string, string]] : [])
   ];
   const info = [['SECTOR', m.sector], ['CLIENTE DESDE', m.desde], ['RESPONSABLE', m.responsable], ['ACTUALIZADO', fecha(m.actualizado)]].filter(([, v]) => v);
@@ -82,6 +84,7 @@ export default function MarcaPage() {
       {tab === 'manual' && <TabManual m={m} />}
       {tab === 'referencias' && <TabReferencias m={m} />}
       {tab === 'piezas' && <TabPiezas m={m} />}
+      {tab === 'calendarios' && <TabCalendarios m={m} />}
     </section>
   );
 }
@@ -323,6 +326,38 @@ function TabPiezas({ m }: { m: Marca }) {
         ))}
       </div>
       {piezas.length === 0 && <p style={sx('margin: 0; padding: 30px 0; font-size: 14px; color: #A8A2AE;')}>Todavía no hay piezas cargadas.</p>}
+    </div>
+  );
+}
+
+function TabCalendarios({ m }: { m: Marca }) {
+  const { copiado, copiar } = useCopiar();
+  const cals = [...(m.calendarios ?? [])].filter((c) => c.publicado).sort((a, b) => b.anio - a.anio || b.mes - a.mes);
+  return (
+    <div style={sx('padding-top: 30px; animation: up .25s ease;')}>
+      <p style={sx('margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: #6E6873; max-width: 64ch;')}>
+        Cada calendario es una presentación con las piezas del mes. Mandale al cliente el link: ve solo su calendario, sin el resto del hub.
+      </p>
+      <div style={sx('display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;')}>
+        {cals.map((c) => {
+          const link = `/calendario/${c.id}`;
+          return (
+            <div key={c.id} style={sx('position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 22px; background: #1D1825; color: #FFF6F2;')}>
+              <span style={sx('position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(60% 60% at 100% 0%, rgba(122,43,255,.4), rgba(122,43,255,0) 70%);')} />
+              <span style={sx('position: relative; display: flex; flex-direction: column; gap: 4px;')}>
+                <span style={sx('font-size: 10px; font-weight: 600; letter-spacing: .18em; color: rgba(255,246,242,.55);')}>CALENDARIO · {c.anio}</span>
+                <span style={sx('font-size: 34px; font-weight: 600; letter-spacing: -.035em; background: linear-gradient(100deg, #A27BFF, #E51E9B); -webkit-background-clip: text; background-clip: text; color: transparent;')}>{nombreMes(c.mes)}</span>
+                <span style={sx('font-size: 12.5px; color: #C9E265;')}>{resumenPiezas(c.calendario_piezas) || 'Sin piezas todavía'}</span>
+              </span>
+              <span style={sx('position: relative; display: flex; flex-wrap: wrap; gap: 8px;')}>
+                <HA href={link} s="padding: 10px 16px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 12.5px; font-weight: 500;" h="background: #C9E265; color: #221F26;">Ver presentación ↗</HA>
+                <HButton onClick={() => copiar(`${window.location.origin}${link}`, c.id)} s="padding: 10px 16px; border: 1px solid rgba(255,246,242,.25); border-radius: 100px; background: transparent; color: #FFF6F2; font-size: 12.5px; font-weight: 500; cursor: pointer;" h="border-color: #FFF6F2;">{copiado === c.id ? '✓ Link copiado' : 'Copiar link'}</HButton>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {cals.length === 0 && <p style={sx('margin: 0; padding: 20px 0; font-size: 14px; color: #A8A2AE;')}>Todavía no hay calendarios para este cliente.</p>}
     </div>
   );
 }
