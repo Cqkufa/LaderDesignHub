@@ -318,7 +318,7 @@ function Historias({ piezas: iniciales, abrir, editor, calId, comentarios, marca
             <img key={actual.imagenes[pantalla]} src={actual.imagenes[pantalla]} alt={`Historia ${num(h)} — pantalla ${pantalla + 1}`} style={sx('display: block; width: 100%; height: 100%; object-fit: cover; animation: fade .2s ease;')} />
             <div style={sx('position: absolute; inset: 0 0 auto; height: 22%; background: linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,0)); pointer-events: none;')} />
             <div style={sx('position: absolute; inset: auto 0 0; height: 20%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.4)); pointer-events: none;')} />
-            <div style={sx('position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 3px; z-index: 2; pointer-events: none;')}>
+            <div style={sx('position: absolute; top: 10px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 2; pointer-events: none;')}>
               {actual.imagenes.map((src, j) => <span key={src + j} style={sx(`flex: 1; height: 2px; border-radius: 100px; background: ${j <= pantalla ? '#FFFFFF' : 'rgba(255,255,255,.35)'};`)} />)}
             </div>
             <div style={sx('position: absolute; top: 18px; left: 12px; right: 10px; display: flex; align-items: center; gap: 9px; z-index: 3; color: #FFFFFF; pointer-events: none;')}>
