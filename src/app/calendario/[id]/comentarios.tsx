@@ -60,7 +60,18 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
     });
   }, [abrirCon]);
 
+  // Al resolver, el comentario muestra el tilde verde un instante y se va de la lista.
+  const [saliendo, setSaliendo] = useState<string[]>([]);
+  const [verResueltos, setVerResueltos] = useState(false);
+  const pendientes = lista.filter((c) => !c.resuelto);
+  const resueltos = lista.filter((c) => c.resuelto && !saliendo.includes(c.id));
+  const visibles = lista.filter((c) => !c.resuelto || saliendo.includes(c.id) || (interno && verResueltos));
+
   async function resolver(id: string, resuelto: boolean) {
+    if (resuelto && !verResueltos) {
+      setSaliendo((s) => [...s, id]);
+      setTimeout(() => setSaliendo((s) => s.filter((x) => x !== id)), 650);
+    }
     setLista((l) => l.map((c) => (c.id === id ? { ...c, resuelto } : c)));
     const r = await resolverComentario(acc, id, resuelto);
     if (r.error) { setError(r.error); setLista((l) => l.map((c) => (c.id === id ? { ...c, resuelto: !resuelto } : c))); }
@@ -82,7 +93,7 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
   return (
     <div style={sx('display: flex; flex-direction: column; gap: 14px;')}>
       <span style={sx('display: flex; align-items: center; justify-content: space-between; gap: 10px;')}>
-        <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #A8A2AE;')}>COMENTARIOS{lista.length ? ` · ${lista.length}` : ''}</span>
+        <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #A8A2AE;')}>COMENTARIOS{pendientes.length ? ` · ${pendientes.length}` : ''}</span>
         {!abierto && (
           <HButton onClick={abrir} s="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 100px; background: #F1EAFE; color: #5B10E8; font-size: 12px; font-weight: 500; cursor: pointer;" h="background: #5B10E8; color: #FFF6F2;">
             <Globo /> {varias ? 'Comentar una historia' : 'Dejar un comentario'}
@@ -90,10 +101,10 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
         )}
       </span>
 
-      {lista.length > 0 && (
+      {visibles.length > 0 && (
         <div style={sx('display: flex; flex-direction: column; gap: 10px;')}>
-          {lista.map((c) => (
-            <div key={c.id} style={sx(`display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; background: ${c.resuelto ? '#F7F4F2' : '#FBF8FF'}; border: 1px solid ${c.resuelto ? 'rgba(34,31,38,.05)' : 'rgba(91,16,232,.10)'};`)}>
+          {visibles.map((c) => (
+            <div key={c.id} style={sx(`${saliendo.includes(c.id) ? 'animation: salir .3s ease .3s forwards; ' : ''}display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; background: ${c.resuelto ? '#F7F4F2' : '#FBF8FF'}; border: 1px solid ${c.resuelto ? 'rgba(34,31,38,.05)' : 'rgba(91,16,232,.10)'};`)}>
               <span style={sx(`flex: none; width: 30px; height: 30px; border-radius: 100px; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: ${c.resuelto ? '#E6E1E4' : '#5B10E8'}; color: ${c.resuelto ? '#6E6873' : '#FFF6F2'};`)}>{c.nombre.trim()[0]?.toUpperCase()}</span>
               <span style={sx('display: flex; flex-direction: column; gap: 4px; min-width: 0;')}>
                 <span style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: #A8A2AE;')}>
@@ -115,6 +126,12 @@ export function Comentarios({ calId, piezas, iniciales, placa = null, etiquetaPl
             </div>
           ))}
         </div>
+      )}
+
+      {interno && resueltos.length > 0 && (
+        <button type="button" onClick={() => setVerResueltos(!verResueltos)} style={sx('align-self: flex-start; padding: 2px 0; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 500; color: #A8A2AE; cursor: pointer;')}>
+          {verResueltos ? 'Ocultar resueltos' : `Ver resueltos (${resueltos.length})`}
+        </button>
       )}
 
       {abierto && (
