@@ -65,3 +65,7 @@ button { color: #221F26; }
   .v-dos { grid-template-columns: minmax(0, 1fr) !important; gap: 36px !important; }
   .v-dos > * { order: 0 !important; justify-self: stretch !important; }
 }
+
+/* Ancho de cada pantalla de historia en el calendario */
+.cal-historia { --hw: 196px; }
+@media (max-width: 860px) { .cal-historia { --hw: calc((100vw - 46px) / 2); } }

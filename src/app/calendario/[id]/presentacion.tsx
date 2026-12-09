@@ -200,21 +200,25 @@ function BotonFlecha({ dir, deshabilitado, onClick }: { dir: 'izq' | 'der'; desh
   );
 }
 
+/** Historias en grilla: cada una con sus pantallas una al lado de la otra y su título arriba. */
 function Historias({ piezas, abrir }: { piezas: CalendarioPieza[]; abrir: (lb: Lightbox) => void }) {
   const todas = piezas.flatMap((p) => p.imagenes.map((src) => ({ src, titulo: p.titulo })));
   return (
-    <div style={sx('display: flex; flex-direction: column; gap: 28px;')}>
+    <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 28px;')}>
       {piezas.map((p, n) => (
-        <div key={p.id} style={sx('display: flex; flex-direction: column; gap: 14px;')}>
-          {piezas.length > 1 && (
-            <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.titulo ? <span style={sx('color: #6E6873; letter-spacing: 0; font-weight: 500; font-size: 13px;')}> · {p.titulo}</span> : null}</span>
-          )}
-          <div style={sx('display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 14px;')}>
+        <div key={p.id} className="cal-historia" style={sx(`display: flex; flex-direction: column; gap: 12px; width: calc(${p.imagenes.length} * var(--hw) + ${p.imagenes.length - 1} * 10px); max-width: 100%;`)}>
+          <span style={sx('display: flex; flex-direction: column; gap: 4px; min-height: 40px;')}>
+            <span style={sx('font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: #5B10E8;')}>HISTORIA {String(n + 1).padStart(2, '0')}{p.imagenes.length > 1 ? ` · ${p.imagenes.length} PANTALLAS` : ''}</span>
+            {p.titulo && <span style={sx('font-size: 13px; line-height: 1.35; font-weight: 500; color: #3B3640;')}>{p.titulo}</span>}
+          </span>
+          <div style={sx('display: flex; gap: 10px;')}>
             {p.imagenes.map((src) => (
-              <Tarjeta key={src} onClick={() => abrir({ imagenes: todas.map((t) => t.src), i: todas.findIndex((t) => t.src === src), titulo: p.titulo })}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={p.titulo || 'Historia'} loading="lazy" style={sx('display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;')} />
-              </Tarjeta>
+              <div key={src} style={sx('flex: 1 1 0; min-width: 0;')}>
+                <Tarjeta onClick={() => abrir({ imagenes: todas.map((t) => t.src), i: todas.findIndex((t) => t.src === src), titulo: p.titulo })}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={p.titulo || 'Historia'} loading="lazy" style={sx('display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;')} />
+                </Tarjeta>
+              </div>
             ))}
           </div>
         </div>
