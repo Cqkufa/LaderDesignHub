@@ -55,7 +55,7 @@ button { color: #221F26; }
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) {
-  .cal-fila { padding-left: 18px !important; padding-right: 18px !important; scroll-padding-inline: 18px !important; gap: 14px !important; }
+  .cal-pieza { grid-template-columns: 1fr !important; gap: 22px !important; }
   .cal-sec { padding-left: 18px !important; padding-right: 18px !important; }
   .cal-nav-links { display: none !important; }
 }
