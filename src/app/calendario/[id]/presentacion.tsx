@@ -15,15 +15,8 @@ const TIPOS: { tipo: CalendarioPieza['tipo']; titulo: string; singular: string; 
   { tipo: 'reel', titulo: 'Reels', singular: 'Reel', ratio: '9 / 16' },
   { tipo: 'historia', titulo: 'Historias', singular: 'Historia', ratio: '9 / 16' }
 ];
-const FEEDBACK = [
-  'Una sola persona del equipo centraliza y comunica los comentarios.',
-  'El feedback se entrega una sola vez, de forma consolidada.',
-  'Los ajustes se hacen únicamente sobre los cambios solicitados.',
-  'Las rondas siguientes solo intervienen sobre esas mismas modificaciones.',
-  'Una vez aprobado, no se modifica.'
-];
 
-interface Lightbox { imagenes: string[]; i: number; titulo: string }
+export interface Lightbox { imagenes: string[]; i: number; titulo: string }
 
 export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
   const [lb, setLb] = useState<Lightbox | null>(null);
@@ -32,9 +25,8 @@ export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
 
   return (
     <div style={sx('background: #FFF6F2; color: #221F26; min-height: 100vh;')}>
-      <Portada cal={cal} mes={mes} />
+      <Portada cal={cal} mes={mes} primera={secciones[0]?.tipo ?? 'carrusel'} />
       <Navegacion mes={mes} anio={cal.anio} secciones={secciones.map((s) => [s.tipo, s.titulo])} />
-      <Feedback />
 
       {secciones.map((s) => (
         <section key={s.tipo} id={s.tipo} className="cal-sec" style={sx('padding: 88px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
@@ -55,12 +47,12 @@ export function Presentacion({ cal }: { cal: CalendarioCompleto }) {
   );
 }
 
-function LogoLader({ alto, claro }: { alto: number; claro?: boolean }) {
+export function LogoLader({ alto, claro }: { alto: number; claro?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src="/lader-logo-violeta.png" alt="Lader" width={605} height={138} style={sx(`display: block; width: auto; height: ${alto}px;${claro ? ' filter: brightness(0) invert(1);' : ''}`)} />;
 }
 
-function Portada({ cal, mes }: { cal: CalendarioCompleto; mes: string }) {
+function Portada({ cal, mes, primera }: { cal: CalendarioCompleto; mes: string; primera: string }) {
   return (
     <header style={sx(`position: relative; overflow: hidden; min-height: 92vh; display: flex; flex-direction: column; padding: 34px 56px 56px; background: ${OSCURO}; color: #FFF6F2;`)} className="cal-sec">
       <div style={sx('position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; background-image: radial-gradient(42% 40% at 82% 18%, rgba(122,43,255,.38), rgba(122,43,255,0) 70%), radial-gradient(38% 36% at 12% 88%, rgba(229,30,155,.26), rgba(229,30,155,0) 70%), radial-gradient(30% 30% at 60% 100%, rgba(201,226,101,.12), rgba(201,226,101,0) 70%); animation: drift 34s ease-in-out infinite;')} />
@@ -84,7 +76,7 @@ function Portada({ cal, mes }: { cal: CalendarioCompleto; mes: string }) {
         </p>
         <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 34px;')}>
           <span style={sx('font-size: 13px; font-weight: 500; color: #C9E265;')}>{resumenPiezas(cal.piezas)}</span>
-          <a href="#feedback" style={sx('display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 13px; font-weight: 500;')}>Ver el calendario ↓</a>
+          <a href={`#${primera}`} style={sx('display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 100px; background: #FFF6F2; color: #221F26; font-size: 13px; font-weight: 500;')}>Ver el calendario ↓</a>
         </div>
       </div>
       </div>
@@ -100,7 +92,7 @@ function Navegacion({ mes, anio, secciones }: { mes: string; anio: number; secci
         <span style={sx('font-size: 12.5px; color: #6E6873;')}>{mes} {anio}</span>
         <span style={sx('flex: 1;')} />
         <span className="cal-nav-links" style={sx('display: flex; gap: 4px;')}>
-          {[['feedback', 'Feedback'], ...secciones].map(([id, label]) => (
+          {secciones.map(([id, label]) => (
             <a key={id} href={`#${id}`} style={sx('padding: 7px 13px; border-radius: 100px; font-size: 12.5px; font-weight: 500; color: #6E6873;')}>{label}</a>
           ))}
         </span>
@@ -118,26 +110,6 @@ function EncabezadoSeccion({ titulo, dato }: { titulo: string; dato: string }) {
   );
 }
 
-function Feedback() {
-  return (
-    <section id="feedback" className="cal-sec" style={sx('padding: 84px 56px 0; max-width: 1180px; margin: 0 auto; scroll-margin-top: 70px;')}>
-      <EncabezadoSeccion titulo="Dinámica de feedback" dato="Antes de revisar" />
-      <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px;')}>
-        {FEEDBACK.map((t, i) => (
-          <div key={t} style={sx('display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.08);')}>
-            <span style={sx('font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #5B10E8;')}>{String(i + 1).padStart(2, '0')}</span>
-            <span style={sx('font-size: 14.5px; line-height: 1.5;')}>{t}</span>
-          </div>
-        ))}
-      </div>
-      <div style={sx('display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; margin-top: 10px;')}>
-        <p style={sx('margin: 0; padding: 20px 22px; border-radius: 18px; background: rgba(91,16,232,.06); border: 1px solid rgba(91,16,232,.15); font-size: 14.5px; line-height: 1.6;')}>Esto evita que se acumulen cambios y agiliza los tiempos de diseño.</p>
-        <p style={sx('margin: 0; padding: 20px 22px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(34,31,38,.08); font-size: 14.5px; line-height: 1.6; color: #6E6873;')}><strong style={sx('color: #221F26; font-weight: 500;')}>Recomendación:</strong> dedicarle al feedback el tiempo que merece garantiza mejores resultados. Te invitamos a estar abierto a las sugerencias del equipo: su experiencia está al servicio de tu marca.</p>
-      </div>
-    </section>
-  );
-}
-
 function Pieza({ p, n, etiqueta, ratio, abrir }: { p: CalendarioPieza; n: number; etiqueta: string; ratio: string; abrir: (lb: Lightbox) => void }) {
   const vertical = ratio === '9 / 16';
   return (
@@ -152,7 +124,7 @@ function Pieza({ p, n, etiqueta, ratio, abrir }: { p: CalendarioPieza; n: number
   );
 }
 
-function Copy({ texto }: { texto: string }) {
+export function Copy({ texto }: { texto: string }) {
   const { copiado, copiar } = useCopiar();
   if (!texto.trim()) {
     return <p style={sx('margin: 6px 0 0; padding: 16px 18px; border-radius: 14px; border: 1px dashed rgba(34,31,38,.18); font-size: 13.5px; color: #A8A2AE;')}>El copy de esta pieza se suma en breve.</p>;
@@ -168,13 +140,12 @@ function Copy({ texto }: { texto: string }) {
   );
 }
 
-/** Carrusel deslizable de las placas, con flechas, contador y puntos. */
+/** Carrusel deslizable de las placas. Los controles van debajo, para no tapar el diseño. */
 function Visor({ p, ratio, etiquetaPrimera, abrir }: { p: CalendarioPieza; ratio: string; etiquetaPrimera?: string; abrir: (lb: Lightbox) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const total = p.imagenes.length;
   const ir = (n: number) => { const el = ref.current; if (el) el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); };
-  const FLECHA = 'position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 100px; background: rgba(255,255,255,.92); color: #221F26; font-size: 15px; cursor: pointer; box-shadow: 0 6px 18px -8px rgba(0,0,0,.4);';
 
   if (p.video_url) {
     return (
@@ -192,23 +163,40 @@ function Visor({ p, ratio, etiquetaPrimera, abrir }: { p: CalendarioPieza; ratio
             <img key={src} src={src} alt={`${p.titulo} — ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} onClick={() => abrir({ imagenes: p.imagenes, i: k, titulo: p.titulo })} style={sx('flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; cursor: zoom-in;')} />
           ))}
         </div>
-        {etiquetaPrimera && i === 0 && <span style={sx('position: absolute; left: 14px; top: 14px; font-size: 9.5px; font-weight: 600; letter-spacing: .16em; color: #FFFFFF; background: rgba(34,31,38,.55); padding: 5px 10px; border-radius: 100px;')}>{etiquetaPrimera}</span>}
-        {total > 1 && (
-          <>
-            <span style={sx('position: absolute; right: 14px; top: 14px; font-size: 11px; font-weight: 600; color: #FFFFFF; background: rgba(34,31,38,.55); padding: 5px 10px; border-radius: 100px;')}>{i + 1} / {total}</span>
-            {i > 0 && <button type="button" aria-label="Anterior" onClick={() => ir(i - 1)} style={sx(FLECHA + ' left: 12px;')}>←</button>}
-            {i < total - 1 && <button type="button" aria-label="Siguiente" onClick={() => ir(i + 1)} style={sx(FLECHA + ' right: 12px;')}>→</button>}
-          </>
-        )}
       </div>
       {total > 1 && (
-        <div style={sx('display: flex; justify-content: center; gap: 6px;')}>
-          {p.imagenes.map((src, k) => (
-            <button key={src} type="button" aria-label={`Ir a la placa ${k + 1}`} onClick={() => ir(k)} style={sx(`width: ${k === i ? 20 : 7}px; height: 7px; padding: 0; border: 0; border-radius: 100px; background: ${k === i ? '#5B10E8' : 'rgba(34,31,38,.18)'}; cursor: pointer; transition: width .2s ease;`)} />
-          ))}
+        <div style={sx('display: flex; align-items: center; justify-content: space-between; gap: 10px;')}>
+          <BotonFlecha dir="izq" deshabilitado={i === 0} onClick={() => ir(i - 1)} />
+          <span style={sx('display: flex; align-items: center; gap: 10px;')}>
+            <span style={sx('display: flex; gap: 6px;')}>
+              {p.imagenes.map((src, k) => (
+                <button key={src} type="button" aria-label={`Ir a la placa ${k + 1}`} onClick={() => ir(k)} style={sx(`width: ${k === i ? 20 : 7}px; height: 7px; padding: 0; border: 0; border-radius: 100px; background: ${k === i ? '#5B10E8' : 'rgba(34,31,38,.18)'}; cursor: pointer; transition: width .2s ease;`)} />
+              ))}
+            </span>
+            <span style={sx('min-width: 34px; font-size: 11.5px; font-weight: 600; color: #A8A2AE;')}>{etiquetaPrimera && i === 0 ? etiquetaPrimera : `${i + 1}/${total}`}</span>
+          </span>
+          <BotonFlecha dir="der" deshabilitado={i === total - 1} onClick={() => ir(i + 1)} />
         </div>
       )}
     </div>
+  );
+}
+
+export function Chevron({ dir, tam = 16 }: { dir: 'izq' | 'der'; tam?: number }) {
+  return (
+    <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === 'izq' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+    </svg>
+  );
+}
+
+function BotonFlecha({ dir, deshabilitado, onClick }: { dir: 'izq' | 'der'; deshabilitado: boolean; onClick: () => void }) {
+  return (
+    <HButton onClick={deshabilitado ? undefined : onClick} title={dir === 'izq' ? 'Anterior' : 'Siguiente'}
+      s={`width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(34,31,38,.14); border-radius: 100px; background: #FFFFFF; color: #221F26; cursor: ${deshabilitado ? 'default' : 'pointer'}; opacity: ${deshabilitado ? '.3' : '1'}; transition: opacity .15s ease;`}
+      h={deshabilitado ? '' : 'border-color: #5B10E8; color: #5B10E8;'}>
+      <Chevron dir={dir} />
+    </HButton>
   );
 }
 
@@ -242,7 +230,7 @@ function Tarjeta({ children, onClick }: { children: ReactNode; onClick: () => vo
 }
 
 /** Vista a pantalla completa de una placa, con flechas y Esc para cerrar. */
-function VisorGrande({ lb, setLb }: { lb: Lightbox; setLb: (lb: Lightbox | null) => void }) {
+export function VisorGrande({ lb, setLb }: { lb: Lightbox; setLb: (lb: Lightbox | null) => void }) {
   const mover = useCallback((d: number) => setLb({ ...lb, i: Math.min(lb.imagenes.length - 1, Math.max(0, lb.i + d)) }), [lb, setLb]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -258,17 +246,17 @@ function VisorGrande({ lb, setLb }: { lb: Lightbox; setLb: (lb: Lightbox | null)
   const BTN = 'width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 100px; background: rgba(255,255,255,.12); color: #FFFFFF; font-size: 18px; cursor: pointer;';
   return (
     <div onClick={() => setLb(null)} style={sx('position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: rgba(20,16,26,.92); backdrop-filter: blur(6px); animation: fade .16s ease;')}>
-      <button type="button" aria-label="Anterior" onClick={(e) => { e.stopPropagation(); mover(-1); }} style={sx(BTN + (lb.i === 0 ? ' visibility: hidden;' : ''))}>←</button>
+      <button type="button" aria-label="Anterior" onClick={(e) => { e.stopPropagation(); mover(-1); }} style={sx(BTN + (lb.i === 0 ? ' visibility: hidden;' : ''))}><Chevron dir="izq" tam={20} /></button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={lb.imagenes[lb.i]} alt={lb.titulo} onClick={(e) => e.stopPropagation()} style={sx('max-width: min(86vw, 900px); max-height: 88vh; border-radius: 16px; object-fit: contain; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); animation: pop .18s ease;')} />
-      <button type="button" aria-label="Siguiente" onClick={(e) => { e.stopPropagation(); mover(1); }} style={sx(BTN + (lb.i === lb.imagenes.length - 1 ? ' visibility: hidden;' : ''))}>→</button>
+      <button type="button" aria-label="Siguiente" onClick={(e) => { e.stopPropagation(); mover(1); }} style={sx(BTN + (lb.i === lb.imagenes.length - 1 ? ' visibility: hidden;' : ''))}><Chevron dir="der" tam={20} /></button>
       <span style={sx('position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: rgba(255,255,255,.75);')}>{lb.i + 1} / {lb.imagenes.length}</span>
       <button type="button" aria-label="Cerrar" onClick={() => setLb(null)} style={sx(BTN + ' position: fixed; top: 16px; right: 16px; width: 40px; height: 40px; font-size: 15px;')}>✕</button>
     </div>
   );
 }
 
-function Cierre() {
+export function Cierre() {
   return (
     <footer style={sx(`position: relative; overflow: hidden; margin-top: 110px; padding: 110px 56px 46px; background: ${OSCURO}; color: #FFF6F2;`)} className="cal-sec">
       <div style={sx('position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; background-image: radial-gradient(40% 50% at 85% 20%, rgba(122,43,255,.32), rgba(122,43,255,0) 70%), radial-gradient(35% 45% at 10% 90%, rgba(229,30,155,.22), rgba(229,30,155,0) 70%);')} />

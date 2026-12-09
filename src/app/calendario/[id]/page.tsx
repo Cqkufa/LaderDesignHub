@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getCalendario } from '@/lib/data';
 import { nombreMes } from '@/lib/meses';
 import { Presentacion } from './presentacion';
+import { PresentacionB } from './presentacion-b';
 
 // Página que se le comparte al cliente: solo su calendario, sin el resto del hub.
 
@@ -19,8 +20,10 @@ export async function generateMetadata({ params }: PageProps<'/calendario/[id]'>
   };
 }
 
-export default async function CalendarioPage({ params }: PageProps<'/calendario/[id]'>) {
+export default async function CalendarioPage({ params, searchParams }: PageProps<'/calendario/[id]'>) {
   const cal = await getCalendario((await params).id);
   if (!cal || !cal.publicado) notFound();
+  // ?vista=b: diagramación alternativa, en prueba.
+  if ((await searchParams).vista === 'b') return <PresentacionB cal={cal} />;
   return <Presentacion cal={cal} />;
 }
